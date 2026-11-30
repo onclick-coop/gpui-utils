@@ -1,0 +1,5 @@
+error: tsx!: a closing tag with no opening tag
+ --> src/tsx.ui/fixtures/fail_stray_closing_tag.rs:4:21
+  |
+4 |     let _ = tsx! { </div> };
+  |                     ^

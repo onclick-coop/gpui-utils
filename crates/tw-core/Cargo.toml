@@ -1,0 +1,18 @@
+[package]
+name = "tw-core"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+rust-version.workspace = true
+description = "The Tailwind class parser and class-variance-authority config parser behind gpui-utils' macros, as a library tests and scripts can call"
+keywords = ["gpui", "tailwind", "cva", "parser"]
+categories = ["gui", "parser-implementations"]
+
+[dependencies]
+proc-macro2 = { version = "1.0.107", features = ["span-locations"] }
+quote = "1.0.47"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+syn = { version = "3.0.10", features = ["full"] }

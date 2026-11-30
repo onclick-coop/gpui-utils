@@ -1,0 +1,5 @@
+error: tsx!: write attributes after the {..props} spread, which would otherwise override them
+  --> src/tsx.ui/basics/attribute_before_spread.rs:20:34
+   |
+20 |     let _ = tsx! { <Badge active {..props} /> };
+   |                                  ^^^^^^^^^

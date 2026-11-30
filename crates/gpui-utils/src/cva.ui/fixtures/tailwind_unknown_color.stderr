@@ -1,0 +1,13 @@
+error: cva!: unknown Tailwind classes: bg-blue-500
+ --> src/cva.ui/fixtures/tailwind_unknown_color.rs:3:39
+  |
+3 | cva! { #[tailwind] pub mod m { base: ["bg-blue-500"] } }
+  |                                       ^^^^^^^^^^^^^
+
+warning: unused import: `Prop`
+ --> src/cva.ui/fixtures/tailwind_unknown_color.rs:2:23
+  |
+2 | use gpui_utils::cva::{Prop, cva};
+  |                       ^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default

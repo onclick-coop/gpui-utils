@@ -1,0 +1,5 @@
+error: tsx!: one expression per attribute; wrap a tuple in parentheses
+ --> src/tsx.ui/fixtures/fail_comma_expression.rs:4:52
+  |
+4 |     let _ = tsx! { <div data-testid="x" aria-label={"a", "b"} /> };
+  |                                                    ^^^^^^^^^^

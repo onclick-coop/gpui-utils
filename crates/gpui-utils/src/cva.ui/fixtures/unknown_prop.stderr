@@ -1,0 +1,7 @@
+error[E0560]: struct `Props` has no field named `nope`
+ --> src/cva.ui/fixtures/unknown_prop.rs:4:32
+  |
+4 | fn main() { let _ = m::Props { nope: Prop::Is(1), ..Default::default() }; }
+  |                                ^^^^ `Props` does not have this field
+  |
+  = note: available fields are: `s`, `class`, `class_name`

@@ -1,0 +1,5 @@
+error: tsx!: one {..props} spread per component
+  --> src/tsx.ui/fixtures/fail_two_spreads.rs:54:33
+   |
+54 |     let _ = tsx! { <Group {..a} {..b} /> };
+   |                                 ^^^^^

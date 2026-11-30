@@ -1,0 +1,5 @@
+error: tsx!: `role` needs an `id` or `data-testid` on <div>
+ --> src/tsx.ui/fixtures/fail_role_without_id.rs:4:25
+  |
+4 |     let _ = tsx! { <div role="button" /> };
+  |                         ^^^^

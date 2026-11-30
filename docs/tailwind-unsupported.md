@@ -1,0 +1,367 @@
+# Tailwind classes `tw!` doesn't support
+
+Every class Tailwind 4.3.3's own tests accept that `tw!` rejects is in one of these groups, named after the Tailwind test it comes from, with the reason. The lists were generated from Tailwind's tests by the old recorder. They're kept by hand until `tailwind_classes_match` (decision 4 in PLAN.md) checks them again against Tailwind's own class list, where a rejected class missing from here fails the check. Edit the reasons freely; a group's class list should change only when support does.
+
+A rejection here isn't permanent. `tw!` takes Tailwind's class names for GPUI and isn't a CSS engine (decision 15), so each entry is one of two kinds:
+- **Not yet implemented:** GPUI can draw it, and `tw!` just doesn't map it yet. Each is a task.
+- **No GPUI equivalent:** GPUI has no counterpart today. Support could follow if GPUI gains the feature, or if a simple compile-time mapping turns up. CSS functions inside classes, such as `var()`, `calc()` and color functions, are planned to get one home in the parser, admitted one at a time when each resolves simply at compile time.
+
+## Class patterns with no GPUI equivalent
+
+A class matching one of these regular expressions is excused on its own, whatever its group, so a group leaves this list once its other classes are supported.
+
+- pattern `var\(--`: an arbitrary value written with `var()`, as in `w-[var(--x)]`; `tw!` reads theme variables through Tailwind's `(--name)` shorthand instead (`text-(length:--size)`), and GPUI has no runtime CSS variables for anything else. Reading a theme variable through `var()`, or taking its fallback, is planned
+- pattern `-safe$`: safe alignment, which falls back to start on overflow; GPUI's alignment has no safe mode
+- pattern `-(screen|svh|lvh|dvh|svw|lvw|dvw)$`: viewport units; GPUI lengths are pixels, fractions of the parent, or auto
+- pattern `^-?(size|w|h|min-w|min-h|max-w|max-h|inline|block|min-inline|max-inline|min-block|max-block)-(min|max|fit)$`: content sizing (`min-content`, `max-content`, `fit-content`); GPUI's layout has no intrinsic size keywords outside grid tracks
+- pattern `^cursor-(auto|wait|help|none|progress|cell|all-scroll|ne-resize|nw-resize|se-resize|sw-resize|zoom-in|zoom-out)$`: cursors GPUI's `CursorStyle` doesn't have
+- pattern `^whitespace-(pre|pre-line|pre-wrap|break-spaces)$`: GPUI's white space is `normal` or `nowrap`, with no preserved spaces or line breaks
+- pattern `^(text-justify|overline|text-clip|wrap-break-word|wrap-normal|collapse)$`: justified text, overlines, clipped overflow text, overflow-wrap, and `visibility: collapse` have no GPUI style
+- pattern `-baseline-last$`: last-baseline alignment; GPUI aligns to the first baseline only
+- pattern `^via-`: a gradient's middle stop; GPUI's linear gradients have two stops
+- pattern `^bg-\[(url|linear-gradient)`: image and CSS-gradient backgrounds; GPUI fills with a color or a two-stop gradient it builds itself
+- pattern `^(place-)?content-baseline$`: baseline content alignment; GPUI's `AlignContent` has no baseline
+- pattern `^(auto-cols|auto-rows|grid-flow)-`: implicit grid tracks and auto-placement direction; GPUI's grid takes explicit column and row counts only
+- pattern `-lh$`: line-height units; GPUI lengths are pixels, fractions of the parent, or auto
+- pattern `^(lowercase|capitalize|normal-case)$`: text transforms; GPUI draws text as written (`uppercase` is accepted with no effect, and components uppercases its headings in code)
+- pattern `^outline-(dashed|dotted|double)$`: outline styles; GPUI draws the outline as a solid ring
+- pattern `^bg-linear-.*/\[longer\]$`: gradient interpolation along the longer hue; GPUI interpolates in sRGB or Oklab
+- pattern `^(col|row)-(start|end)-custom$`: named grid lines (`1 column-start`); GPUI's grid places by line number only
+- pattern `^cursor-custom$`: an image cursor (`url(...)`); GPUI's cursors are the platform's own
+- pattern `\[[a-z]+\](/|$)`: CSS color keywords (`[black]`, `[rebeccapurple]`) as arbitrary values; `tw!` reads theme colors and hex
+- pattern `^text-\[\d+%\](/|$)`: a font size relative to the parent's; GPUI text sizes are absolute
+- pattern `^grid-(cols|rows)-(subgrid|\[)`: subgrid and raw grid templates; GPUI's grid takes a column or row count
+- pattern `^(from|to)-\[\d+px\]$`: gradient stops placed in pixels; GPUI places stops as fractions
+- pattern `^(min|max)-\[calc\(`: breakpoints computed with calc(); `tw!` compares the window width with a fixed number
+- pattern `^bg-(auto|cover|contain)$`: background sizing; GPUI's backgrounds are colors and gradients, with no image to size
+- pattern `^text-\[(xx-large|x-large|large|medium|small|x-small|xx-small|larger|smaller)\](/|$)`: CSS font-size keywords; GPUI text sizes are lengths
+- pattern `^text-\[--alpha\(`: Tailwind's `--alpha()` function in a value; `tw!` takes alpha as a `/` modifier
+- pattern `^(min|max)-\[[\d.]+(vh|vw|dvh|svh|lvh|dvw|svw|lvw)\]:`: breakpoints in viewport units; `tw!`'s breakpoints are window widths in pixels
+- pattern `\[clamp\(`: clamp() values; GPUI lengths are fixed at compile time (components' fluid sizes are hand-coded)
+- pattern `^outline-\[[\d.]+%?\]$`: an outline width that isn't a length; GPUI's ring takes pixels
+- pattern `^bg-(fixed|local|scroll|top|bottom|left|right|center|repeat|no-repeat|\[(\d|size:|length:|position:))`: background attachment, position, size, and repeat; GPUI's backgrounds are colors and gradients, with no image to place
+- pattern `^\[[a-z-]+:`: arbitrary CSS properties (`[color:red]`); `tw!` maps Tailwind utilities, not raw CSS declarations
+- pattern `-current(/|$)`: `currentColor`; GPUI colors are fixed when styled, with no color inherited from the text
+- pattern `-inherit$`: `inherit`; GPUI styles aren't inherited from the parent
+- pattern `^-?bg-(conic|radial)`: conic and radial gradients; GPUI draws linear gradients only
+- pattern `^-?bg-linear-.*/(oklch|hsl|longer|shorter|increasing|decreasing|\[in_)`: gradient interpolation in a hue space; GPUI interpolates in sRGB or Oklab only
+- pattern `^(justify-items|justify-self|place-items|place-self)-`: GPUI's layout has no `justify-items` or `justify-self`
+
+## Not yet implemented
+
+GPUI can draw these; `tw!` doesn't map them yet. Each is a task: implement it, and its group leaves this list when every class in it is accepted.
+
+
+## No GPUI equivalent
+
+GPUI has no counterpart: filters, masks, blend modes, 3D transforms, transforms in general (`translate-*` maps to an offset instead), tables, columns, floats, scroll snapping and scroll margins, z-index (GPUI paints in tree order), child selectors (`divide-*`, `space-*`), inline and table display, fixed and sticky positions, text balancing, hyphenation, and browser-only properties. Listed in the README's Differences.
+
+- `--tw-scroll-snap-strictness`: `snap-mandatory`, `snap-proximity`
+- `accent`: `accent-red-500`, `accent-red-500/50`, `accent-red-500/2.25`
+- `align`: `align-baseline`, `align-top`, `align-middle`
+- `animate`: `animate-spin`, `animate-none`, `animate-[bounce_1s_infinite]`
+- `appearance`: `appearance-none`, `appearance-auto`
+- `aspect-ratio`: `aspect-video`, `aspect-[10/9]`, `aspect-4/3`
+- `backdrop-filter`: `backdrop-filter`, `backdrop-filter-none`, `backdrop-blur-none`
+- `bg-blend`: `bg-blend-normal`, `bg-blend-multiply`, `bg-blend-overlay`
+- `bg-clip`: `bg-clip-border`, `bg-clip-padding`, `bg-clip-content`
+- `bg-origin`: `bg-origin-border`, `bg-origin-padding`, `bg-origin-content`
+- `bg-position`: `bg-position-[120px]`, `bg-position-[120px_120px]`
+- `bg-size`: `bg-size-[120px]`, `bg-size-[120px_120px]`
+- `box-decoration`: `box-decoration-slice`, `box-decoration-clone`, `decoration-slice`
+- `box-sizing`: `box-border`, `box-content`
+- `break-after`: `break-after-auto`, `break-after-avoid`, `break-after-all`
+- `break-before`: `break-before-auto`, `break-before-avoid`, `break-before-all`
+- `break-inside`: `break-inside-auto`, `break-inside-avoid`, `break-inside-avoid-page`
+- `caption-side`: `caption-top`, `caption-bottom`
+- `caret`: `caret-red-500`, `caret-red-500/50`, `caret-red-500/2.25`
+- `clear`: `clear-start`, `clear-end`, `clear-right`
+- `color-scheme`: `scheme-normal`, `scheme-dark`, `scheme-light`
+- `columns`: `columns-auto`, `columns-3xs`, `columns-7xl`
+- `contain`: `contain-none`, `contain-content`, `contain-strict`
+- `content`: `content-slash`, `content-["hello_world"]`
+- `decoration`: `decoration-red-500`, `decoration-red-500/50`, `decoration-red-500/[0.5]`
+- `display`: `inline`, `table`, `inline-table`
+- `divide-color`: `divide-red-500`, `divide-red-500/50`, `divide-red-500/2.25`
+- `divide-style`: `divide-solid`, `divide-dashed`, `divide-dotted`
+- `divide-x`: `divide-x`, `divide-x-0`, `divide-x-4`
+- `divide-x-reverse`: `divide-x-reverse`
+- `divide-y`: `divide-y`, `divide-y-0`, `divide-y-4`
+- `divide-y-reverse`: `divide-y-reverse`
+- `field-sizing`: `field-sizing-content`, `field-sizing-fixed`
+- `fill`: `fill-red-500`, `fill-red-500/50`, `fill-red-500/2.25`
+- `filter`: `filter`, `filter-none`, `blur-xl`
+- `float`: `float-start`, `float-end`, `float-right`
+- `font-features`: `font-features-["smcp"]`, `font-features-["c2sc","smcp"]`, `font-features-(--my-features)`
+- `font-smoothing`: `antialiased`, `subpixel-antialiased`
+- `font-stretch`: `font-stretch-ultra-expanded`, `font-stretch-50%`, `font-stretch-200%`
+- `font-variant-numeric`: `normal-nums`, `ordinal`, `slashed-zero`
+- `forced-color-adjust`: `forced-color-adjust-none`, `forced-color-adjust-auto`
+- `hyphens`: `hyphens-none`, `hyphens-manual`, `hyphens-auto`
+- `indent`: `indent-[4px]`, `-indent-[4px]`
+- `isolation`: `isolate`, `isolation-auto`
+- `list`: `list-none`, `list-disc`, `list-decimal`
+- `list-image`: `list-image-none`, `list-image-none`
+- `list-style-position`: `list-inside`, `list-outside`
+- `mask`: `mask-none`, `mask-[linear-gradient(#ffff,#0000)]`, `mask-[url(http://example.com)]`
+- `mask-b-from`: `mask-b-from-0`, `mask-b-from-1.5`, `mask-b-from-2`
+- `mask-b-to`: `mask-b-to-0`, `mask-b-to-1.5`, `mask-b-to-2`
+- `mask-clip`: `mask-clip-border`, `mask-clip-padding`, `mask-clip-content`
+- `mask-conic`: `mask-conic-0`, `mask-conic-1`, `-mask-conic-1`
+- `mask-conic-from`: `mask-conic-from-0`, `mask-conic-from-1.5`, `mask-conic-from-2`
+- `mask-conic-to`: `mask-conic-to-0`, `mask-conic-to-1.5`, `mask-conic-to-2`
+- `mask-l-from`: `mask-l-from-0`, `mask-l-from-1.5`, `mask-l-from-2`
+- `mask-l-to`: `mask-l-to-0`, `mask-l-to-1.5`, `mask-l-to-2`
+- `mask-linear`: `mask-linear-0`, `mask-linear-1`, `-mask-linear-1`
+- `mask-linear-from`: `mask-linear-from-0`, `mask-linear-from-1.5`, `mask-linear-from-2`
+- `mask-linear-to`: `mask-linear-to-0`, `mask-linear-to-1.5`, `mask-linear-to-2`
+- `mask-origin`: `mask-origin-border`, `mask-origin-padding`, `mask-origin-content`
+- `mask-position`: `mask-position-[120px]`, `mask-position-[120px_120px]`
+- `mask-r-from`: `mask-r-from-0`, `mask-r-from-1.5`, `mask-r-from-2`
+- `mask-r-to`: `mask-r-to-0`, `mask-r-to-1.5`, `mask-r-to-2`
+- `mask-radial`: `mask-circle`, `mask-ellipse`, `mask-radial-closest-side`
+- `mask-radial-at`: `mask-radial-at-top`, `mask-radial-at-top-left`, `mask-radial-at-top-right`
+- `mask-radial-from`: `mask-radial-from-0`, `mask-radial-from-1.5`, `mask-radial-from-2`
+- `mask-radial-to`: `mask-radial-to-0`, `mask-radial-to-1.5`, `mask-radial-to-2`
+- `mask-size`: `mask-size-[120px]`, `mask-size-[120px_120px]`
+- `mask-t-from`: `mask-t-from-0`, `mask-t-from-1.5`, `mask-t-from-2`
+- `mask-t-to`: `mask-t-to-0`, `mask-t-to-1.5`, `mask-t-to-2`
+- `mask-x-from`: `mask-x-from-0`, `mask-x-from-1.5`, `mask-x-from-2`
+- `mask-x-to`: `mask-x-to-0`, `mask-x-to-1.5`, `mask-x-to-2`
+- `mask-y-from`: `mask-y-from-0`, `mask-y-from-1.5`, `mask-y-from-2`
+- `mask-y-to`: `mask-y-to-0`, `mask-y-to-1.5`, `mask-y-to-2`
+- `mix-blend`: `mix-blend-normal`, `mix-blend-multiply`, `mix-blend-overlay`
+- `not-sr-only`: `not-sr-only`
+- `object`: `object-contain`, `object-cover`, `object-fill`
+- `origin`: `origin-center`, `origin-top`, `origin-top-right`
+- `overscroll`: `overscroll-auto`, `overscroll-contain`, `overscroll-none`
+- `overscroll-x`: `overscroll-x-auto`, `overscroll-x-contain`, `overscroll-x-none`
+- `overscroll-y`: `overscroll-y-auto`, `overscroll-y-contain`, `overscroll-y-none`
+- `perspective`: `perspective-normal`, `perspective-dramatic`, `perspective-none`
+- `perspective-origin`: `perspective-origin-center`, `perspective-origin-top`, `perspective-origin-top-right`
+- `position`: `static`, `fixed`, `sticky`
+- `resize`: `resize-none`, `resize`, `resize-x`
+- `rotate`: `rotate-45`, `-rotate-45`, `rotate-[123deg]`
+- `rotate-x`: `rotate-x-45`, `-rotate-x-45`, `rotate-x-[123deg]`
+- `rotate-y`: `rotate-y-45`, `rotate-y-[123deg]`, `rotate-y-(--var)`
+- `rotate-z`: `rotate-z-45`, `rotate-z-[123deg]`, `rotate-z-(--var)`
+- `scale`: `scale-50`, `-scale-50`, `scale-[2]`
+- `scale-3d`: `scale-3d`
+- `scale-x`: `scale-x-50`, `-scale-x-50`, `scale-x-[2]`
+- `scale-y`: `scale-y-50`, `-scale-y-50`, `scale-y-[2]`
+- `scale-z`: `scale-z-50`, `-scale-z-50`, `scale-z-[123deg]`
+- `scroll-behavior`: `scroll-auto`, `scroll-smooth`
+- `scroll-m`: `scroll-m-4`, `scroll-m-[4px]`, `-scroll-m-4`
+- `scroll-mb`: `scroll-mb-4`, `scroll-mb-[4px]`, `-scroll-mb-4`
+- `scroll-mbe`: `scroll-mbe-4`, `scroll-mbe-[4px]`, `-scroll-mbe-4`
+- `scroll-mbs`: `scroll-mbs-4`, `scroll-mbs-[4px]`, `-scroll-mbs-4`
+- `scroll-me`: `scroll-me-4`, `scroll-me-[4px]`, `-scroll-me-4`
+- `scroll-ml`: `scroll-ml-4`, `scroll-ml-[4px]`, `-scroll-ml-4`
+- `scroll-mr`: `scroll-mr-4`, `scroll-mr-[4px]`, `-scroll-mr-4`
+- `scroll-ms`: `scroll-ms-4`, `scroll-ms-[4px]`, `-scroll-ms-4`
+- `scroll-mt`: `scroll-mt-4`, `scroll-mt-[4px]`, `-scroll-mt-4`
+- `scroll-mx`: `scroll-mx-4`, `scroll-mx-[4px]`, `-scroll-mx-4`
+- `scroll-my`: `scroll-my-4`, `scroll-my-[4px]`, `-scroll-my-4`
+- `scroll-p`: `scroll-p-4`, `scroll-p-[4px]`
+- `scroll-pb`: `scroll-pb-4`, `scroll-pb-[4px]`
+- `scroll-pbe`: `scroll-pbe-4`, `scroll-pbe-[4px]`
+- `scroll-pbs`: `scroll-pbs-4`, `scroll-pbs-[4px]`
+- `scroll-pe`: `scroll-pe-4`, `scroll-pe-[4px]`
+- `scroll-pl`: `scroll-pl-4`, `scroll-pl-[4px]`
+- `scroll-pr`: `scroll-pr-4`, `scroll-pr-[4px]`
+- `scroll-ps`: `scroll-ps-4`, `scroll-ps-[4px]`
+- `scroll-pt`: `scroll-pt-4`, `scroll-pt-[4px]`
+- `scroll-px`: `scroll-px-4`, `scroll-px-[4px]`
+- `scroll-py`: `scroll-py-4`, `scroll-py-[4px]`
+- `scroll-snap-align`: `snap-align-none`, `snap-start`, `snap-end`
+- `scroll-snap-stop`: `snap-normal`, `snap-always`
+- `scroll-snap-type`: `snap-none`, `snap-x`, `snap-y`
+- `scrollbar-gutter`: `scrollbar-gutter-auto`, `scrollbar-gutter-stable`, `scrollbar-gutter-both`
+- `scrollbar-thumb`: `scrollbar-thumb-red-500`, `scrollbar-thumb-red-500/50`, `scrollbar-thumb-red-500/[0.5]`
+- `scrollbar-track`: `scrollbar-track-red-500`, `scrollbar-track-red-500/50`, `scrollbar-track-red-500/[0.5]`
+- `scrollbar-width`: `scrollbar-auto`, `scrollbar-thin`, `scrollbar-none`
+- `select`: `select-none`, `select-text`, `select-all`
+- `skew`: `skew-6`, `-skew-6`, `skew-[123deg]`
+- `skew-x`: `skew-x-6`, `-skew-x-6`, `skew-x-[123deg]`
+- `skew-y`: `skew-y-6`, `-skew-y-6`, `skew-y-[123deg]`
+- `space-x`: `space-x-0`, `space-x-[0]`, `space-x-[0px]`
+- `space-x-reverse`: `space-x-reverse`
+- `space-y`: `space-y-0`, `space-y-[0]`, `space-y-[0px]`
+- `space-y-reverse`: `space-y-reverse`
+- `sr-only`: `sr-only`
+- `stroke`: `stroke-red-500`, `stroke-red-500/50`, `stroke-red-500/2.25`
+- `tab`: `tab-2`, `tab-8`, `tab-[12px]`
+- `table-layout`: `table-auto`, `table-fixed`
+- `text-shadow`: `text-shadow-2xs`, `text-shadow-sm`, `text-shadow-none`
+- `text-wrap`: `text-wrap`, `text-nowrap`, `text-balance`
+- `touch-action`: `touch-auto`, `touch-none`, `touch-manipulation`
+- `touch-pan`: `touch-pan-x`, `touch-pan-left`, `touch-pan-right`
+- `touch-pinch-zoom`: `touch-pinch-zoom`
+- `transform`: `transform-cpu`, `transform-gpu`, `transform-none`
+- `transition-behavior`: `transition-discrete`, `transition-normal`
+- `translate-3d`: `translate-3d`
+- `translate-z`: `-translate-z-px`, `translate-z-px`
+- `underline-offset`: `underline-offset-auto`, `underline-offset-4`, `-underline-offset-4`
+- `will-change`: `will-change-auto`, `will-change-contents`, `will-change-transform`
+- `word-break`: `break-normal`, `break-words`, `break-all`
+- `z-index`: `z-auto`, `z-10`, `-z-10`
+- `zoom`: `zoom-50`, `zoom-100`
+
+## Variants GPUI lacks
+
+`tw!` supports `hover:`, `focus-visible:`, `hover-focus:`, and width breakpoints. Other variants select on pseudo-classes, pseudo-elements, ancestors and siblings (`group-*`, `peer-*`, `has-*`, `not-*`, `*:`), attributes (`aria-*`, `data-*`), media features, `@supports`, and container queries, which GPUI has no selector engine for. Listed in the README's Differences.
+
+- `*`: `*:flex`
+- `**`: `**:flex`
+- `@container`: `@container`, `@container-normal`, `@container/sidebar`
+- `active`: `active:flex`, `group-active:flex`, `peer-active:flex`
+- `after`: `after:flex`
+- `any-pointer-coarse`: `any-pointer-coarse:flex`
+- `any-pointer-fine`: `any-pointer-fine:flex`
+- `any-pointer-none`: `any-pointer-none:flex`
+- `aria`: `aria-checked:flex`, `aria-[invalid=spelling]:flex`, `aria-[valuenow=1]:flex`
+- `autofill`: `autofill:flex`, `group-autofill:flex`, `peer-autofill:flex`
+- `backdrop`: `backdrop:flex`
+- `before`: `before:flex`
+- `checked`: `checked:flex`, `group-checked:flex`, `peer-checked:flex`
+- `container queries`: `@lg:flex`, `@lg/name:flex`, `@[123px]:flex`
+- `contrast-less`: `contrast-less:flex`
+- `contrast-more`: `contrast-more:flex`
+- `dark`: `dark:flex`
+- `data`: `data-disabled:flex`, `data-[potato=salad]:flex`, `data-[potato_=_"salad"]:flex`
+- `default`: `default:flex`, `group-default:flex`, `peer-default:flex`
+- `details-content`: `details-content:flex`
+- `disabled`: `disabled:flex`, `group-disabled:flex`, `peer-disabled:flex`
+- `empty`: `empty:flex`, `group-empty:flex`, `peer-empty:flex`
+- `enabled`: `enabled:flex`, `group-enabled:flex`, `peer-enabled:flex`
+- `even`: `even:flex`, `group-even:flex`, `peer-even:flex`
+- `file`: `file:flex`
+- `first`: `first:flex`, `group-first:flex`, `peer-first:flex`
+- `first-letter`: `first-letter:flex`
+- `first-line`: `first-line:flex`
+- `first-of-type`: `first-of-type:flex`, `group-first-of-type:flex`, `peer-first-of-type:flex`
+- `focus`: `focus:flex`, `group-focus:flex`, `peer-focus:flex`
+- `focus-visible`: `group-focus-visible:flex`, `peer-focus-visible:flex`
+- `focus-within`: `focus-within:flex`, `group-focus-within:flex`, `peer-focus-within:flex`
+- `forced-colors`: `forced-colors:flex`
+- `group-*`: `group-hover:flex`, `group-focus:flex`, `group-hocus:flex`
+- `group-[...]`: `group-[&_p]:flex`, `group-[&_p]:hover:flex`, `hover:group-[&_p]:flex`
+- `has`: `has-checked:flex`, `has-[:checked]:flex`, `has-[>img]:flex`
+- `hover`: `group-hover:flex`, `peer-hover:flex`
+- `in`: `in-[p]:flex`, `in-[.group]:flex`, `not-in-[p]:flex`
+- `in-range`: `in-range:flex`, `group-in-range:flex`, `peer-in-range:flex`
+- `indeterminate`: `indeterminate:flex`, `group-indeterminate:flex`, `peer-indeterminate:flex`
+- `inert`: `inert:flex`, `group-inert:flex`, `peer-inert:flex`
+- `invalid`: `invalid:flex`, `group-invalid:flex`, `peer-invalid:flex`
+- `inverted-colors`: `inverted-colors:flex`
+- `landscape`: `landscape:flex`
+- `last`: `last:flex`, `group-last:flex`, `peer-last:flex`
+- `last-of-type`: `last-of-type:flex`, `group-last-of-type:flex`, `peer-last-of-type:flex`
+- `ltr`: `ltr:flex`
+- `marker`: `marker:flex`
+- `min-*`: `min-lg:flex`, `min-sm:flex`, `min-md:flex`
+- `modifiers`: `example-sm`, `example-sm/7`, `example-[12px]`
+- `motion-reduce`: `motion-reduce:flex`
+- `motion-safe`: `motion-safe:flex`
+- `not`: `not-[:checked]:flex`, `not-[@media_print]:flex`, `not-[@media(orientation:portrait)]:flex`
+- `nth`: `nth-3:flex`, `nth-[2n+1]:flex`, `nth-[2n+1_of_.foo]:flex`
+- `odd`: `odd:flex`, `group-odd:flex`, `peer-odd:flex`
+- `only`: `only:flex`, `group-only:flex`, `peer-only:flex`
+- `only-of-type`: `only-of-type:flex`, `group-only-of-type:flex`, `peer-only-of-type:flex`
+- `open`: `open:flex`, `group-open:flex`, `peer-open:flex`
+- `optional`: `optional:flex`, `group-optional:flex`, `peer-optional:flex`
+- `out-of-range`: `out-of-range:flex`, `group-out-of-range:flex`, `peer-out-of-range:flex`
+- `peer-*`: `peer-hover:flex`, `peer-focus:flex`, `peer-hocus:flex`
+- `peer-[...]`: `peer-[&_p]:flex`, `peer-[&_p]:hover:flex`, `hover:peer-[&_p]:flex`
+- `placeholder`: `placeholder-red-500`, `placeholder-red-500/50`, `placeholder-red-500/2.25`
+- `placeholder-shown`: `placeholder-shown:flex`, `group-placeholder-shown:flex`, `peer-placeholder-shown:flex`
+- `pointer-coarse`: `pointer-coarse:flex`
+- `pointer-fine`: `pointer-fine:flex`
+- `pointer-none`: `pointer-none:flex`
+- `portrait`: `portrait:flex`
+- `print`: `print:flex`
+- `read-only`: `read-only:flex`, `group-read-only:flex`, `peer-read-only:flex`
+- `required`: `required:flex`, `group-required:flex`, `peer-required:flex`
+- `rtl`: `rtl:flex`
+- `scripting-none`: `noscript:flex`
+- `selection`: `selection:flex`
+- `starting`: `starting:opacity-0`
+- `supports`: `supports-gap:grid`, `supports-[display:grid]:flex`, `supports-[selector(A_>_B)]:flex`
+- `target`: `target:flex`, `group-target:flex`, `peer-target:flex`
+- `user-invalid`: `user-invalid:flex`, `group-user-invalid:flex`, `peer-user-invalid:flex`
+- `user-valid`: `user-valid:flex`, `group-user-valid:flex`, `peer-user-valid:flex`
+- `valid`: `valid:flex`, `group-valid:flex`, `peer-valid:flex`
+- `visited`: `visited:flex`, `group-visited:flex`, `peer-visited:flex`
+
+## Custom utilities defined in CSS
+
+These tests define utilities with `@utility` and resolve values through `--value(...)`, `--modifier(...)`, and `--default(...)`. `tw!` has no CSS-defined utilities; it hand-codes the few an app defines, such as `components`' own.
+
+- `` custom `@utility container` always follow the core utility  ``: `container`
+- `custom static utility`: `text-trim`, `lg:text-trim`
+- `custom static utility (negative)`: `-example`
+- `custom static utility emit CSS variables if the utility is used`: `foo`
+- `custom utilities are sorted by used properties`: `push-left`
+- `custom utilities support some special characters`: `push-1/2`, `push-50%`
+- `` custom utilities work with `@apply` ``: `foo`, `hover:foo`, `bar`
+- `fractions`: `example-video`, `example-1/1`, `example-[7/9]`
+- `` functional utilities can use `--default(…)` in `--modifier(…)` ``: `example-123`, `example-123/25`
+- `` functional utilities can use `--default(…)` in `--value(…)` ``: `example`, `example-123`
+- `` functional utilities can use `--default(…)` in `--value(…)` and `--modifier(…)` ``: `example`, `example/1`, `example-1`
+- `` functional utilities can use `--default(…)` in complex expressions ``: `example`, `example-123`
+- `` functional utilities can use `--default(…)` with `--modifier(…)` ``: `example`, `example/25`
+- `` functional utilities must resolve at least one `--value(…)` ``: `example-1`, `example-2`
+- `functional utility with double-dash separator`: `border--0`, `border--1`, `border--2`
+- `in combination with calc to produce different data types of values`: `example-full`, `example-12`, `example-[20%]`
+- `multiple @utility definitions with the same name but different value types`: `foo-red-500`, `foo-123`
+- `negative values`: `example-full`, `-example-full`, `example-[10px]`
+- `` referencing custom utilities in custom utilities via `@apply` should work ``: `bar`
+- `resolve literal values`: `example-revert`
+- `resolve theme values with sub-namespace (--text- * --line-height)`: `example-xs`, `example-xs/6`
+- `resolve theme values with sub-namespace (--text-\\* --line-height)`: `example-xs`, `example-xs/6`
+- `resolve theme values with sub-namespace (--value(--text --line-height))`: `example-xs`, `example-xs/6`
+- `resolve theme values with sub-namespace (--value(--text-*--line-height))`: `example-xs`, `example-xs/6`
+- `` resolve value based on `@theme inline reference` ``: `example-a`
+- `` resolve value based on `@theme inline` ``: `example-a`
+- `` resolve value based on `@theme reference` ``: `example-a`
+- `` resolve value based on `@theme` ``: `example-a`
+- `resolving any arbitrary values`: `example-[1]`, `example-[76]`, `example-[971]`
+- `` resolving any arbitrary values (with escaped `*`) ``: `example-[1]`, `example-[76]`, `example-[971]`
+- `resolving any arbitrary values (without space)`: `example-[1]`, `example-[76]`, `example-[971]`
+- `resolving arbitrary values`: `example-[1]`, `example-[76]`, `example-[971]`
+- `resolving bare values`: `example-1`, `example-76`, `example-971`
+- `resolving bare values with constraints for integer, percentage, and ratio`: `example-1`, `example-0.5`, `example-20%`
+- `resolving theme, bare and arbitrary values all at once`: `example-a`, `example-76`, `example-[123]`
+- `` resolving values from `@theme` ``: `example-1`, `example-2`, `example-4`
+- `` resolving values from `@theme`, with `--example-*` syntax ``: `example-1`, `example-2`, `example-4`
+- `` resolving values from `@theme`, with `--example-\\*` syntax (prettier friendly) ``: `example-1`, `example-2`, `example-4`
+- `shorthand if resulting values are of the same type`: `example-37`, `example-[50%]`, `example-full`
+- `sub namespaces can live in different @theme blocks (1)`: `example-xs`
+- `sub namespaces can live in different @theme blocks (2)`: `example-xs`
+- `` using `--spacing(…)` shorthand ``: `example-12`
+- `` using `--spacing(…)` shorthand (inline theme) ``: `example-12`
+- `using the same value multiple times`: `example-12`
+- `` variables used in `@utility` will be emitted if the utility is used ``: `example-foo`
+
+## Output order
+
+These check the order of Tailwind's CSS output (sorting of variants, breakpoints, and merged rules), not what a class means; `tw!` emits no CSS.
+
+- `Multiple static utilities are merged`: `really-round`
+- `border-collapse`: `border-collapse`, `border-separate`
+- `border-spacing`: `border-spacing-1`, `border-spacing-[123px]`
+- `border-spacing-x`: `border-spacing-x-1`, `border-spacing-x-[123px]`
+- `border-spacing-y`: `border-spacing-y-1`, `border-spacing-y-[123px]`
+- `border-style`: `border-solid`, `border-dotted`, `border-double`
+- `creates the right media queries and sorts it before width`: `container`
+- `declaration nodes are only replaced/removed once`: `mask-r-20%`
+- `divide-x with custom default border width`: `divide-x`
+- `divide-y with custom default border width`: `divide-y`
+- `group-hover group-focus sorting`: `group-hover:flex`, `group-focus:flex`, `group-focus:flex`
+- `min, max and unprefixed breakpoints`: `min-lg:flex`, `min-md:flex`, `min-sm:flex`
+- `move modifier of compound variant to sub-variant if its also a compound variant`: `not-group-focus/name:flex`, `has-group-focus/name:flex`, `in-group-focus/name:flex`
+- `order`: `order-4`, `-order-4`, `order-[123]`
+- `sorting stacked min-* and max-* variants`: `min-sm:max-lg:flex`, `min-sm:max-xl:flex`, `min-md:max-lg:flex`
+- `sorts breakpoints based on unit and then in ascending aOrder`: `container`
+- `stacked min-* and max-* variants should come after unprefixed variants`: `min-sm:max-lg:flex`, `min-md:max-lg:flex`
+- `variant order`: `[&_p]:flex`, `active:flex`, `after:flex`

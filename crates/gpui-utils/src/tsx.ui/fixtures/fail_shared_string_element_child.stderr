@@ -1,0 +1,21 @@
+error[E0277]: these children don't fit the component's `children` prop, of type `SharedString`
+  --> src/tsx.ui/fixtures/fail_shared_string_element_child.rs:52:13
+   |
+52 |     let _ = tsx! { <Title><div /></Title> };
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ children given here
+   |
+   = help: the trait `From<gpui_utils::gpui::Div>` is not implemented for `SharedString`
+   = help: `SharedString` implements trait `From<T>`:
+             From<&Arc<str>>
+             From<&SharedString>
+             From<&mut str>
+             From<&std::string::String>
+             From<&str>
+             From<Arc<str>>
+             From<Box<str>>
+             From<Cow<'_, str>>
+             From<char>
+             From<std::string::String>
+   = note: required for `gpui_utils::gpui::Div` to implement `Into<SharedString>`
+   = note: required for `SharedString` to implement `FromChildren<(gpui_utils::gpui::Div,)>`
+   = note: this error originates in the macro `tsx` (in Nightly builds, run with -Z macro-backtrace for more info)

@@ -1,0 +1,11 @@
+error[E0428]: the name `V0` is defined multiple times
+ --> src/cva.ui/fixtures/key_collision_numeric.rs:3:1
+  |
+3 | cva! { pub mod m { variants: { k: { 0: ["a"], V0: ["b"] } } } }
+  | ^^^^
+  | |
+  | `V0` redefined here
+  | previous definition of the type `V0` here
+  |
+  = note: `V0` must be defined only once in the type namespace of this enum
+  = note: this error originates in the macro `cva` (in Nightly builds, run with -Z macro-backtrace for more info)

@@ -1,0 +1,5 @@
+error: tsx!: unclosed <List>
+  --> src/tsx.ui/fixtures/fail_unclosed_type_arguments.rs:52:21
+   |
+52 |     let _ = tsx! { <List::<u8 items={vec![]} /> };
+   |                     ^^^^

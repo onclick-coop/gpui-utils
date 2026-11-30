@@ -1,0 +1,7 @@
+error[E0593]: closure is expected to take 1 argument, but it takes 2 arguments
+ --> src/tsx.ui/fixtures/fail_props_box_callback_wrong_arity.rs:9:32
+  |
+9 |     let _ = CbProps::builder().on_change(|a: u32, b: u32| { let _ = (a, b); }).build();
+  |                                ^^^^^^^^^ ---------------- takes 2 arguments
+  |                                |
+  |                                expected closure that takes 1 argument

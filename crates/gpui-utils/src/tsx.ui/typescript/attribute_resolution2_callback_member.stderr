@@ -1,0 +1,11 @@
+error[E0599]: no method named `leng` found for reference `&str` in the current scope
+  --> src/tsx.ui/typescript/attribute_resolution2_callback_member.rs:64:37
+   |
+64 |     take(tsx! { <Callback c1={|x| x.leng()} /> });
+   |                                     ^^^^
+   |
+help: there is a method `len` with a similar name
+   |
+64 -     take(tsx! { <Callback c1={|x| x.leng()} /> });
+64 +     take(tsx! { <Callback c1={|x| x.len()} /> });
+   |

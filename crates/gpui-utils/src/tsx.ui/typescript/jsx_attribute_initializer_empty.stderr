@@ -1,0 +1,5 @@
+error: tsx!: attribute values are string literals or {expr}
+  --> src/tsx.ui/typescript/jsx_attribute_initializer_empty.rs:64:22
+   |
+64 |     take(tsx! { <div id= /> });
+   |                      ^^

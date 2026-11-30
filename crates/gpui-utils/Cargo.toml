@@ -1,0 +1,31 @@
+[package]
+name = "gpui-utils"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+rust-version.workspace = true
+description = "Typed GPUI helpers that mirror web tools: Tailwind classes (`tw!`), class-variance-authority (`cva!`), TSX-like markup (`tsx!`), TanStack Query, and Vue-style router and refs"
+keywords = ["gpui", "tailwind", "cva", "tsx", "ui"]
+categories = ["gui"]
+
+[features]
+default = ["query"]
+query = ["dep:futures", "dep:parking_lot", "dep:swr-core", "dep:swr-gpui-pre"]
+
+[dependencies]
+gpui.workspace = true
+gpui-utils-macros = { path = "../gpui-utils-macros", version = "0.1.0" }
+futures = { version = "0.3.31", optional = true }
+parking_lot = { version = "0.12.5", optional = true }
+swr-core = { version = "0.1.0", optional = true }
+swr-gpui-pre = { version = "0.1.0", optional = true }
+
+[dev-dependencies]
+tw-core = { path = "../tw-core", version = "0.1.0" }
+trybuild = "1.0.125"
+serde_json = "1"
+gpui = { workspace = true, features = ["test-support"] }
+futures = "0.3.31"
+parking_lot = "0.12.5"

@@ -1,0 +1,22 @@
+error[E0603]: module `hidden` is private
+ --> src/cva.ui/fixtures/private_module.rs:4:28
+  |
+4 | fn main() { let _ = inner::hidden::classes(&Default::default()); }
+  |                            ^^^^^^  ------- function `classes` is not publicly re-exported
+  |                            |
+  |                            private module
+  |
+note: the module `hidden` is defined here
+ --> src/cva.ui/fixtures/private_module.rs:3:39
+  |
+3 | mod inner { use gpui_utils::cva::cva; cva! { mod hidden { base: ["h"] } } }
+  |                                       ^^^^
+  = note: this error originates in the macro `cva` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused imports: `Prop` and `cva`
+ --> src/cva.ui/fixtures/private_module.rs:2:23
+  |
+2 | use gpui_utils::cva::{Prop, cva};
+  |                       ^^^^  ^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default

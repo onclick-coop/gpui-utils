@@ -1,0 +1,5 @@
+error: tsx!: unclosed <div>
+ --> src/tsx.ui/fixtures/fail_unclosed_tag.rs:4:20
+  |
+4 |     let _ = tsx! { <div><span></span> };
+  |                    ^

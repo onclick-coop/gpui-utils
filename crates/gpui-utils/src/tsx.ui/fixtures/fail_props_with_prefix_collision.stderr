@@ -1,0 +1,14 @@
+error: Props: `with_x` clashes with the `with_x` setter that `x` gets over a spread
+ --> src/tsx.ui/fixtures/fail_props_with_prefix_collision.rs:9:9
+  |
+9 |     pub with_x: u32,
+  |         ^^^^^^
+
+error[E0599]: no associated function or constant named `builder` found for struct `PairProps` in the current scope
+  --> src/tsx.ui/fixtures/fail_props_with_prefix_collision.rs:13:24
+   |
+ 5 | pub struct PairProps {
+   | -------------------- associated function or constant `builder` not found for this struct
+...
+13 |     let _ = PairProps::builder().x(1).with_x(2).build();
+   |                        ^^^^^^^ associated function or constant not found in `PairProps`

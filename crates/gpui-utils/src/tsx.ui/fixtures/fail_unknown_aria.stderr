@@ -1,0 +1,5 @@
+error: tsx!: unknown attribute `aria-describedby` on <div>
+ --> src/tsx.ui/fixtures/fail_unknown_aria.rs:4:41
+  |
+4 |     let _ = tsx! { <div data-testid="x" aria-describedby="y" /> };
+  |                                         ^^^^

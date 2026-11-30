@@ -1,0 +1,5 @@
+error: tsx!: unknown attribute `children` on <div>
+ --> src/tsx.ui/fixtures/fail_children_on_element.rs:4:25
+  |
+4 |     let _ = tsx! { <div children={1} /> };
+  |                         ^^^^^^^^

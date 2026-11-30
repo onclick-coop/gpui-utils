@@ -1,0 +1,7 @@
+error: tsx!: expected `>`
+ --> src/tsx.ui/swc/partial_closing_tag.rs:5:13
+  |
+5 |     let _ = tsx! { <p></p };
+  |             ^^^^^^^^^^^^^^^
+  |
+  = note: this error originates in the macro `tsx` (in Nightly builds, run with -Z macro-backtrace for more info)

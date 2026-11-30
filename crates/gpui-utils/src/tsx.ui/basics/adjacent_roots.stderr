@@ -1,0 +1,7 @@
+error: tsx!: wrap several elements in <>...</>
+  --> src/tsx.ui/basics/adjacent_roots.rs:19:13
+   |
+19 |     let _ = tsx! { <div /><div /> };
+   |             ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: this error originates in the macro `tsx` (in Nightly builds, run with -Z macro-backtrace for more info)

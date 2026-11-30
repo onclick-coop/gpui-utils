@@ -1,0 +1,5 @@
+error: tsx!: unclosed <p>
+ --> src/tsx.ui/swc/unclosed_tag.rs:5:20
+  |
+5 |     let _ = tsx! { <p>yes };
+  |                    ^

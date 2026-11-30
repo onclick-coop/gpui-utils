@@ -1,0 +1,5 @@
+error: tsx!: expected an expression in {}
+ --> src/tsx.ui/swc/attribute_empty_expression.rs:5:32
+  |
+5 |     let _ = tsx! { <div data-x={} /> };
+  |                                ^^

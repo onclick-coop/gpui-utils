@@ -1,0 +1,7 @@
+error: tsx!: {..children} goes inside an element
+ --> src/tsx.ui/fixtures/fail_root_spread.rs:4:13
+  |
+4 |     let _ = tsx! { {..Vec::<gpui_utils::gpui::AnyElement>::new()} };
+  |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: this error originates in the macro `tsx` (in Nightly builds, run with -Z macro-backtrace for more info)

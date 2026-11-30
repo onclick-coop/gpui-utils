@@ -1,0 +1,13 @@
+error[E0277]: these children don't fit the component's `children` prop, of type `SharedString`
+  --> src/tsx.ui/fixtures/fail_shared_string_two_children.rs:53:13
+   |
+53 |     let _ = tsx! { <Title>Hello {name}</Title> };
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ children given here
+   |
+help: the trait `FromChildren<(&str, &str)>` is not implemented for `SharedString`
+      but trait `FromChildren<(_,)>` is implemented for it
+  --> src/props.rs
+   |
+   | impl<S: Into<SharedString>> FromChildren<(S,)> for SharedString {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: this error originates in the macro `tsx` (in Nightly builds, run with -Z macro-backtrace for more info)

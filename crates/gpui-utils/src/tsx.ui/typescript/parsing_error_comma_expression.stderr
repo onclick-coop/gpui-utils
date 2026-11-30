@@ -1,0 +1,5 @@
+error: tsx!: one expression per attribute; wrap a tuple in parentheses
+  --> src/tsx.ui/typescript/parsing_error_comma_expression.rs:64:25
+   |
+64 |     take(tsx! { <div id={1, 2} /> });
+   |                         ^^^^^^

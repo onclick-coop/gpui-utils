@@ -1,0 +1,5 @@
+error: tsx!: unknown element <blink>
+  --> src/tsx.ui/basics/unknown_element.rs:19:21
+   |
+19 |     let _ = tsx! { <blink /> };
+   |                     ^^^^^

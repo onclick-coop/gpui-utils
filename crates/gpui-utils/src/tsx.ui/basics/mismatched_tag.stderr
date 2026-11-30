@@ -1,0 +1,5 @@
+error: tsx!: expected </span>
+  --> src/tsx.ui/basics/mismatched_tag.rs:19:33
+   |
+19 |     let _ = tsx! { <div><span></div> };
+   |                                 ^^^

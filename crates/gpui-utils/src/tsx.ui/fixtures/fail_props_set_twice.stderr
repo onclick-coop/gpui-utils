@@ -1,0 +1,11 @@
+error[E0599]: no method named `a` found for struct `OncePropsBuilder<Set>` in the current scope
+ --> src/tsx.ui/fixtures/fail_props_set_twice.rs:9:39
+  |
+3 | #[derive(Props)]
+  |          ----- method `a` not found for this struct
+...
+9 |     let _ = OnceProps::builder().a(1).a(2).build();
+  |             --------------------      ^--- help: remove the arguments
+  |             |                         |
+  |             |                         field, not a method
+  |             method `a` is available on `OncePropsBuilder`

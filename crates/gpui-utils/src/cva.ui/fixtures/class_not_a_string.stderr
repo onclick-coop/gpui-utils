@@ -1,0 +1,13 @@
+error: expected string literal
+ --> src/cva.ui/fixtures/class_not_a_string.rs:3:27
+  |
+3 | cva! { pub mod m { base: [flex] } }
+  |                           ^^^^
+
+warning: unused import: `Prop`
+ --> src/cva.ui/fixtures/class_not_a_string.rs:2:23
+  |
+2 | use gpui_utils::cva::{Prop, cva};
+  |                       ^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default

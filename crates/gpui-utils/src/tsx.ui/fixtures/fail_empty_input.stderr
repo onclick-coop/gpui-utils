@@ -1,0 +1,7 @@
+error: tsx!: expected an element
+ --> src/tsx.ui/fixtures/fail_empty_input.rs:4:13
+  |
+4 |     let _ = tsx! {  };
+  |             ^^^^^^^^^
+  |
+  = note: this error originates in the macro `tsx` (in Nightly builds, run with -Z macro-backtrace for more info)

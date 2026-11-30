@@ -1,0 +1,21 @@
+error[E0599]: no method named `label` found for struct `BadgePropsBuilder<Set>` in the current scope
+  --> src/tsx.ui/basics/duplicate_required_prop.rs:19:37
+   |
+ 4 | #[derive(Props)]
+   |          ----- method `label` not found for this struct
+...
+19 |     let _ = tsx! { <Badge label="x" label="y" /> };
+   |             ------------------------^^^^^---------
+   |             |                       |
+   |             |                       field, not a method
+   |             method `label` is available on `BadgePropsBuilder`
+   |
+help: remove the arguments
+   |
+19 -     let _ = tsx! { <Badge label="x" label="y" /> };
+19 +     let _ = tsx! { <Badge label="x" label;
+   |
+help: there is a method `with_label` with a similar name
+   |
+19 |     let _ = tsx! { <Badge label="x" with_label="y" /> };
+   |                                     +++++

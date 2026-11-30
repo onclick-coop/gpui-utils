@@ -1,0 +1,5 @@
+error: tsx!: a spread is an attribute of its own, {..props}
+ --> src/tsx.ui/fixtures/fail_spread_in_attr_value.rs:4:28
+  |
+4 |     let _ = tsx! { <div id={..x} /> };
+  |                            ^^^^^

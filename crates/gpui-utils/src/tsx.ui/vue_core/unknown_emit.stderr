@@ -1,0 +1,8 @@
+error[E0599]: no method named `on_bar` found for struct `FooPropsBuilder<P0>` in the current scope
+  --> src/tsx.ui/vue_core/unknown_emit.rs:28:33
+   |
+ 4 | #[derive(Props)]
+   |          ----- method `on_bar` not found for this struct
+...
+28 |     let _ = tsx! { <Foo foo={1} onBar={|| {}} /> };
+   |                                 ^^^^^ method not found in `FooPropsBuilder<Set>`

@@ -1,0 +1,25 @@
+error[E0277]: <One> is missing a required prop: `children`
+  --> src/tsx.ui/basics/missing_children.rs:32:13
+   |
+32 |     let _ = tsx! { <One /> };
+   |             ^^^^^^^^---^^^^^
+   |             |       |
+   |             |       required by a bound introduced by this call
+   |             a required prop is missing here
+   |
+help: the trait `OnePropsComplete` is not implemented for `OnePropsBuilder`
+  --> src/tsx.ui/basics/missing_children.rs:4:10
+   |
+ 4 | #[derive(Props)]
+   |          ^^^^^
+help: the trait `OnePropsComplete` is implemented for `OnePropsBuilder<Set>`
+  --> src/tsx.ui/basics/missing_children.rs:4:10
+   |
+ 4 | #[derive(Props)]
+   |          ^^^^^
+note: required by a bound in `OnePropsBuilder::<P0>::build`
+  --> src/tsx.ui/basics/missing_children.rs:4:10
+   |
+ 4 | #[derive(Props)]
+   |          ^^^^^ required by this bound in `OnePropsBuilder::<P0>::build`
+   = note: this error originates in the derive macro `Props` (in Nightly builds, run with -Z macro-backtrace for more info)

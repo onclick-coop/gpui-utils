@@ -1,0 +1,5 @@
+error: tsx!: unknown element <foo>
+  --> src/tsx.ui/fixtures/fail_lowercase_tag_is_never_a_value.rs:10:21
+   |
+10 |     let _ = tsx! { <foo /> };
+   |                     ^^^

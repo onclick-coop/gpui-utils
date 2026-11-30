@@ -1,0 +1,16 @@
+error[E0277]: these children don't fit the component's `children` prop, of type `[AnyElement; 2]`
+  --> src/tsx.ui/basics/three_children_for_two.rs:32:13
+   |
+32 |     let _ = tsx! { <Pair><div /><div /><div /></Pair> };
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ children given here
+   |
+help: the trait `FromChildren<(gpui::Div, gpui::Div, gpui::Div)>` is not implemented for `[AnyElement; 2]`
+      but trait `FromChildren<(_, _)>` is implemented for it
+  --> src/props.rs
+   |
+   |         impl<$($name: IntoElement),*> FromChildren<($($name,)*)> for [AnyElement; $n] {
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+   | tuple_children!(2; A, B);
+   | ------------------------ in this macro invocation
+   = note: this error originates in the macro `tsx` which comes from the expansion of the macro `tuple_children` (in Nightly builds, run with -Z macro-backtrace for more info)

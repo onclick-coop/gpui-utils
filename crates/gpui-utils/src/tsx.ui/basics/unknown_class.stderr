@@ -1,0 +1,5 @@
+error: tsx!: unknown Tailwind classes: itms-center
+  --> src/tsx.ui/basics/unknown_class.rs:19:31
+   |
+19 |     let _ = tsx! { <div class="flex itms-center" /> };
+   |                               ^^^^^^^^^^^^^^^^^^

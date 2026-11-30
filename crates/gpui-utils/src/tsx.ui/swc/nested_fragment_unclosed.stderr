@@ -1,0 +1,5 @@
+error: tsx!: unclosed <>
+ --> src/tsx.ui/swc/nested_fragment_unclosed.rs:5:20
+  |
+5 |     let _ = tsx! { <><></> };
+  |                    ^

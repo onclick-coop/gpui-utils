@@ -1,0 +1,5 @@
+error: tsx!: unknown element <blink>
+  --> src/tsx.ui/typescript/element_resolution1_unknown_element.rs:64:24
+   |
+64 |     take(tsx! { <span><blink /></span> });
+   |                        ^^^^^

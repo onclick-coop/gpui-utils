@@ -1,0 +1,7 @@
+error: Props: derive it on a struct with named fields
+ --> src/tsx.ui/fixtures/fail_props_tuple_struct.rs:3:10
+  |
+3 | #[derive(Props)]
+  |          ^^^^^
+  |
+  = note: this error originates in the derive macro `Props` (in Nightly builds, run with -Z macro-backtrace for more info)

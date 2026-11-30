@@ -1,0 +1,17 @@
+error[E0631]: type mismatch in closure arguments
+  --> src/tsx.ui/typescript/with_type_arguments2_conflicting_inference.rs:64:49
+   |
+64 |     take(tsx! { <InferParam values={vec![1, 2]} selectHandler={|val: &str| { let _ = val; }} /> });
+   |                                                 ^^^^^^^^^^^^^  ----------- found signature defined here
+   |                                                 |
+   |                                                 expected due to this
+   |
+   = note: expected closure signature `fn({integer}) -> _`
+              found closure signature `fn(&str) -> _`
+note: required by a bound in `InferParamPropsBuilder::<T, P0>::select_handler`
+  --> src/tsx.ui/typescript/with_type_arguments2_conflicting_inference.rs:46:33
+   |
+43 | #[derive(Props)]
+...
+46 |     pub select_handler: Box<dyn Fn(T)>,
+   |                                 ^^^^^ required by this bound in `InferParamPropsBuilder::<T, P0>::select_handler`

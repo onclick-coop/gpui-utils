@@ -1,0 +1,25 @@
+error[E0277]: <Foo> is missing a required prop: `foo`
+  --> src/tsx.ui/vue_core/missing_required.rs:28:13
+   |
+28 |     let _ = tsx! { <Foo /> };
+   |             ^^^^^^^^---^^^^^
+   |             |       |
+   |             |       required by a bound introduced by this call
+   |             a required prop is missing here
+   |
+help: the trait `FooPropsComplete` is not implemented for `FooPropsBuilder`
+  --> src/tsx.ui/vue_core/missing_required.rs:4:10
+   |
+ 4 | #[derive(Props)]
+   |          ^^^^^
+help: the trait `FooPropsComplete` is implemented for `FooPropsBuilder<Set>`
+  --> src/tsx.ui/vue_core/missing_required.rs:4:10
+   |
+ 4 | #[derive(Props)]
+   |          ^^^^^
+note: required by a bound in `FooPropsBuilder::<P0>::build`
+  --> src/tsx.ui/vue_core/missing_required.rs:4:10
+   |
+ 4 | #[derive(Props)]
+   |          ^^^^^ required by this bound in `FooPropsBuilder::<P0>::build`
+   = note: this error originates in the derive macro `Props` (in Nightly builds, run with -Z macro-backtrace for more info)

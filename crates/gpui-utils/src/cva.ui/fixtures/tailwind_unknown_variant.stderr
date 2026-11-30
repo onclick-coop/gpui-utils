@@ -1,0 +1,13 @@
+error: cva!: unknown Tailwind classes: hover:bogus-9
+ --> src/cva.ui/fixtures/tailwind_unknown_variant.rs:3:53
+  |
+3 | cva! { #[tailwind] pub mod m { variants: { s: { a: ["hover:bogus-9"] } } } }
+  |                                                     ^^^^^^^^^^^^^^^
+
+warning: unused import: `Prop`
+ --> src/cva.ui/fixtures/tailwind_unknown_variant.rs:2:23
+  |
+2 | use gpui_utils::cva::{Prop, cva};
+  |                       ^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default

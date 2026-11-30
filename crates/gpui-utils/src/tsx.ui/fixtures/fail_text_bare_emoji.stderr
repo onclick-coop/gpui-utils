@@ -1,0 +1,5 @@
+error: identifiers cannot contain emoji: `😀`
+ --> src/tsx.ui/fixtures/fail_text_bare_emoji.rs:4:26
+  |
+4 |     let _ = tsx! { <p>hi 😀</p> };
+  |                          ^^

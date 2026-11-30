@@ -1,0 +1,5 @@
+error: tsx!: attribute values are string literals or {expr}
+ --> src/tsx.ui/fixtures/fail_number_literal_value.rs:4:25
+  |
+4 |     let _ = tsx! { <div id=1 /> };
+  |                         ^^

@@ -1,0 +1,5 @@
+error: tsx!: expected a method name after `gpui:`
+ --> src/tsx.ui/fixtures/fail_gpui_without_name.rs:4:25
+  |
+4 |     let _ = tsx! { <div gpui: /> };
+  |                         ^^^^

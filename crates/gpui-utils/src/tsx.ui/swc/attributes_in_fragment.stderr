@@ -1,0 +1,5 @@
+error: tsx!: expected an attribute name
+ --> src/tsx.ui/swc/attributes_in_fragment.rs:5:25
+  |
+5 |     let _ = tsx! { < key="nope"></> };
+  |                         ^

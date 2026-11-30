@@ -1,0 +1,13 @@
+error[E0599]: no method named `children` found for struct `EmptyPropsBuilder` in the current scope
+  --> src/tsx.ui/basics/children_without_a_children_prop.rs:32:13
+   |
+24 | #[derive(Props)]
+   |          ----- method `children` not found for this struct
+...
+32 |     let _ = tsx! { <Empty><div /></Empty> };
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ method not found in `EmptyPropsBuilder`
+   |
+   = help: items from traits can only be used if the trait is implemented and in scope
+   = note: the following trait defines an item `children`, perhaps you need to implement it:
+           candidate #1: `gpui::ParentElement`
+   = note: this error originates in the macro `tsx` (in Nightly builds, run with -Z macro-backtrace for more info)

@@ -1,0 +1,11 @@
+error: prefix `it` is unknown
+ --> src/tsx.ui/fixtures/fail_text_apostrophe.rs:4:23
+  |
+4 |     let _ = tsx! { <p>it's here</p> };
+  |                       ^^ unknown prefix
+  |
+  = note: prefixed identifiers and literals are reserved since Rust 2021
+help: consider inserting whitespace here
+  |
+4 |     let _ = tsx! { <p>it 's here</p> };
+  |                         +

@@ -1,0 +1,13 @@
+error[E0599]: no variant, associated function, or constant named `Bogus` found for enum `Intent` in the current scope
+  --> src/cva.ui/fixtures/unknown_variant.rs:12:62
+   |
+ 4 | / cva! {
+ 5 | |     pub mod button {
+ 6 | |         base: ["button"],
+ 7 | |         variants: { intent: { primary: ["button--primary"] } },
+ 8 | |     }
+ 9 | | }
+   | |_- variant, associated function, or constant `Bogus` not found for this enum
+...
+12 |       let _ = button::Props { intent: Prop::Is(button::Intent::Bogus), ..Default::default() };
+   |                                                                ^^^^^ variant, associated function, or constant not found in `Intent`

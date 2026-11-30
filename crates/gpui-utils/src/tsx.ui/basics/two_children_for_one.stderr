@@ -1,0 +1,13 @@
+error[E0277]: these children don't fit the component's `children` prop, of type `AnyElement`
+  --> src/tsx.ui/basics/two_children_for_one.rs:32:13
+   |
+32 |     let _ = tsx! { <One><div /><div /></One> };
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ children given here
+   |
+help: the trait `FromChildren<(gpui::Div, gpui::Div)>` is not implemented for `AnyElement`
+      but trait `FromChildren<(_,)>` is implemented for it
+  --> src/props.rs
+   |
+   | impl<A: IntoElement> FromChildren<(A,)> for AnyElement {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: this error originates in the macro `tsx` (in Nightly builds, run with -Z macro-backtrace for more info)

@@ -1,0 +1,5 @@
+error: tsx!: expected </ui::Group>
+  --> src/tsx.ui/fixtures/fail_closing_path_mismatch.rs:52:33
+   |
+52 |     let _ = tsx! { <ui::Group></Group> };
+   |                                 ^^^^^

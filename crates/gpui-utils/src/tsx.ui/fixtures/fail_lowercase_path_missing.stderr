@@ -1,0 +1,11 @@
+error[E0433]: cannot find `missingProps` in `ui`
+  --> src/tsx.ui/fixtures/fail_lowercase_path_missing.rs:52:25
+   |
+52 |     let _ = tsx! { <ui::missing /> };
+   |                         ^^^^^^^ could not find `missingProps` in `ui`
+
+error[E0425]: cannot find function `missing` in module `ui`
+  --> src/tsx.ui/fixtures/fail_lowercase_path_missing.rs:52:25
+   |
+52 |     let _ = tsx! { <ui::missing /> };
+   |                         ^^^^^^^ not found in `ui`

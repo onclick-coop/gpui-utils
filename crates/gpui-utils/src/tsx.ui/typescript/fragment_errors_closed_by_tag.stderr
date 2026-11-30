@@ -1,0 +1,5 @@
+error: tsx!: expected `</>` to close <>
+  --> src/tsx.ui/typescript/fragment_errors_closed_by_tag.rs:64:23
+   |
+64 |     take(tsx! { <>hi</div> });
+   |                       ^^^

@@ -1,0 +1,8 @@
+{
+  "name": "gpui-utils-scripts",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "tailwindcss": "4.3.3"
+  }
+}

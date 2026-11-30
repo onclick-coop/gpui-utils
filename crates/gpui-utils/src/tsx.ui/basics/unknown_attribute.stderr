@@ -1,0 +1,5 @@
+error: tsx!: unknown attribute `colour` on <div>
+  --> src/tsx.ui/basics/unknown_attribute.rs:19:32
+   |
+19 |     let _ = tsx! { <div id="a" colour="red" /> };
+   |                                ^^^^^^

@@ -1,0 +1,11 @@
+error[E0428]: the name `GhostRose` is defined multiple times
+ --> src/cva.ui/fixtures/variant_name_collision.rs:3:1
+  |
+3 | cva! { pub mod m { variants: { ghost_rose: { a: ["x"] }, ghostRose: { b: ["y"] } } } }
+  | ^^^^
+  | |
+  | `GhostRose` redefined here
+  | previous definition of the type `GhostRose` here
+  |
+  = note: `GhostRose` must be defined only once in the type namespace of this module
+  = note: this error originates in the macro `cva` (in Nightly builds, run with -Z macro-backtrace for more info)

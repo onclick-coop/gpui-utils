@@ -1,0 +1,5 @@
+error[E0425]: cannot find value `this_name_does_not_exist` in this scope
+ --> src/tsx.ui/fixtures/fail_data_attribute_unchecked.rs:6:33
+  |
+6 |     let _ = tsx! { <div data-x={this_name_does_not_exist} data-y={panic!()} /> };
+  |                                 ^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope

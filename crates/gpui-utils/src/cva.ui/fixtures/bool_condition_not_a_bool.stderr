@@ -1,0 +1,5 @@
+error: cva!: `d` is a true/false variant, so `banana` isn't one of its values
+ --> src/cva.ui/fixtures/bool_condition_not_a_bool.rs:3:104
+  |
+3 | cva! { pub mod m { variants: { d: { true: ["t"], false: ["f"] } }, compound_variants: [{ conditions: { d: banana }, class: ["cv"] }] } }
+  |                                                                                                        ^

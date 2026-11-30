@@ -1,0 +1,5 @@
+error: tsx!: `data-testid` given twice on <div>
+ --> src/tsx.ui/fixtures/fail_duplicate_testid.rs:5:45
+  |
+5 |     let _ = tsx! { <div data-testid="first" data-testid="second" /> };
+  |                                             ^^^^

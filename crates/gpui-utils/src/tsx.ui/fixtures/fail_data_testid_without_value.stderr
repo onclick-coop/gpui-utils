@@ -1,0 +1,7 @@
+error: tsx!: data-testid needs a value
+ --> src/tsx.ui/fixtures/fail_data_testid_without_value.rs:4:13
+  |
+4 |     let _ = tsx! { <div data-testid /> };
+  |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: this error originates in the macro `tsx` (in Nightly builds, run with -Z macro-backtrace for more info)

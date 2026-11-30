@@ -1,0 +1,25 @@
+error[E0277]: <Comp> is missing a required prop: `msg`, `list`
+  --> src/tsx.ui/vue_core/generic_missing.rs:28:13
+   |
+28 |     let _ = tsx! { <Comp msg={123} /> };
+   |             ^^^^^^^^----^^^^^^^^^^^^^^^
+   |             |       |
+   |             |       required by a bound introduced by this call
+   |             a required prop is missing here
+   |
+help: the trait `CompPropsComplete` is not implemented for `CompPropsBuilder<{integer}, Set>`
+  --> src/tsx.ui/vue_core/generic_missing.rs:14:10
+   |
+14 | #[derive(Props)]
+   |          ^^^^^
+help: the trait `CompPropsComplete` is implemented for `CompPropsBuilder<T, Set, Set>`
+  --> src/tsx.ui/vue_core/generic_missing.rs:14:10
+   |
+14 | #[derive(Props)]
+   |          ^^^^^
+note: required by a bound in `CompPropsBuilder::<T, P0, P1>::build`
+  --> src/tsx.ui/vue_core/generic_missing.rs:14:10
+   |
+14 | #[derive(Props)]
+   |          ^^^^^ required by this bound in `CompPropsBuilder::<T, P0, P1>::build`
+   = note: this error originates in the derive macro `Props` (in Nightly builds, run with -Z macro-backtrace for more info)

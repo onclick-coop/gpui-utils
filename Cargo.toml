@@ -1,0 +1,12 @@
+[workspace]
+resolver = "3"
+members = ["crates/gpui-utils", "crates/gpui-utils-macros", "crates/tw-core"]
+
+[workspace.package]
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/onclick-coop/gpui-utils"
+rust-version = "1.100"
+
+[workspace.dependencies]
+gpui = { package = "gpui-pre", version = "=0.3.12" }

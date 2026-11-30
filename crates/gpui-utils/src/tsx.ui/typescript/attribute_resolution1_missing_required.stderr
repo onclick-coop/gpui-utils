@@ -1,0 +1,25 @@
+error[E0277]: <Test2> is missing a required prop: `reqd`
+  --> src/tsx.ui/typescript/attribute_resolution1_missing_required.rs:64:10
+   |
+64 |     take(tsx! { <Test2 /> });
+   |          ^^^^^^^^-----^^^^^
+   |          |       |
+   |          |       required by a bound introduced by this call
+   |          a required prop is missing here
+   |
+help: the trait `Test2PropsComplete` is not implemented for `Test2PropsBuilder`
+  --> src/tsx.ui/typescript/attribute_resolution1_missing_required.rs:17:10
+   |
+17 | #[derive(Props)]
+   |          ^^^^^
+help: the trait `Test2PropsComplete` is implemented for `Test2PropsBuilder<Set>`
+  --> src/tsx.ui/typescript/attribute_resolution1_missing_required.rs:17:10
+   |
+17 | #[derive(Props)]
+   |          ^^^^^
+note: required by a bound in `Test2PropsBuilder::<P0>::build`
+  --> src/tsx.ui/typescript/attribute_resolution1_missing_required.rs:17:10
+   |
+17 | #[derive(Props)]
+   |          ^^^^^ required by this bound in `Test2PropsBuilder::<P0>::build`
+   = note: this error originates in the derive macro `Props` (in Nightly builds, run with -Z macro-backtrace for more info)

@@ -1,0 +1,29 @@
+error[E0277]: the trait bound `SharedString: From<bool>` is not satisfied
+  --> src/tsx.ui/typescript/attribute_resolution6_shorthand_on_string.rs:64:10
+   |
+64 |     take(tsx! { <Test1 s /> });
+   |          ^^^^^^^^^^^^^^-^^^^^
+   |          |             |
+   |          |             required by a bound introduced by this call
+   |          the trait `From<bool>` is not implemented for `SharedString`
+   |
+   = help: `SharedString` implements trait `From<T>`:
+             From<&Arc<str>>
+             From<&SharedString>
+             From<&mut str>
+             From<&std::string::String>
+             From<&str>
+             From<Arc<str>>
+             From<Box<str>>
+             From<Cow<'_, str>>
+             From<char>
+             From<std::string::String>
+   = note: required for `bool` to implement `Into<SharedString>`
+note: required by a bound in `Test1PropsBuilder::s`
+  --> src/tsx.ui/typescript/attribute_resolution6_shorthand_on_string.rs:4:10
+   |
+ 4 | #[derive(Props)]
+   |          ^^^^^ required by this bound in `Test1PropsBuilder::s`
+...
+ 9 |     pub s: Option<SharedString>,
+   = note: this error originates in the derive macro `Props` (in Nightly builds, run with -Z macro-backtrace for more info)

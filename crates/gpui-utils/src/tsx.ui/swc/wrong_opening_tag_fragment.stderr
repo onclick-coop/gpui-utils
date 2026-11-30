@@ -1,0 +1,5 @@
+error: tsx!: expected `</>` to close <>
+ --> src/tsx.ui/swc/wrong_opening_tag_fragment.rs:5:24
+  |
+5 |     let _ = tsx! { <></p> };
+  |                        ^

@@ -1,0 +1,13 @@
+error: cva!: `ghost` is not a variant
+ --> src/cva.ui/fixtures/condition_unknown_variant.rs:4:136
+  |
+4 | ...t_variants: { ghost: x }, compound_variants: [{ conditions: { ghost: x }, class: ["g"] }] } }
+  |                                                                  ^^^^^
+
+warning: unused import: `Prop`
+ --> src/cva.ui/fixtures/condition_unknown_variant.rs:3:23
+  |
+3 | use gpui_utils::cva::{Prop, cva};
+  |                       ^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default

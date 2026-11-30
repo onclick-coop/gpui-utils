@@ -1,0 +1,5 @@
+error: Props: expected `default`, `default = ...`, `into`, or `nullable`
+ --> src/tsx.ui/fixtures/fail_props_unknown_option.rs:5:12
+  |
+5 |     #[prop(skip)]
+  |            ^^^^

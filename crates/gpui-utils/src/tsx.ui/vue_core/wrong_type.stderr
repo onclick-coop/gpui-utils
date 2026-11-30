@@ -1,0 +1,16 @@
+error[E0308]: mismatched types
+  --> src/tsx.ui/vue_core/wrong_type.rs:28:29
+   |
+28 |     let _ = tsx! { <Foo foo="bar" /> };
+   |                         --- ^^^^^ expected `i32`, found `&str`
+   |                         |
+   |                         arguments to this method are incorrect
+   |
+note: method defined here
+  --> src/tsx.ui/vue_core/wrong_type.rs:6:9
+   |
+ 4 | #[derive(Props)]
+   |          -----
+ 5 | pub struct FooProps {
+ 6 |     pub foo: i32,
+   |         ^^^

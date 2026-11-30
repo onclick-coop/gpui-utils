@@ -1,0 +1,5 @@
+error[E0308]: mismatched types
+  --> src/tsx.ui/fixtures/fail_turbofish_wrong_type.rs:52:44
+   |
+52 |     let _ = tsx! { <List::<u8> items={vec!["a"]} /> };
+   |                                            ^^^ expected `u8`, found `&str`

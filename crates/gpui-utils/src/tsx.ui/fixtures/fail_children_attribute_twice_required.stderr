@@ -1,0 +1,5 @@
+error: tsx!: `children` is given twice, as an attribute and as child nodes
+  --> src/tsx.ui/fixtures/fail_children_attribute_twice_required.rs:52:27
+   |
+52 |     let _ = tsx! { <Title children={"a".into()}>b</Title> };
+   |                           ^^^^^^^^

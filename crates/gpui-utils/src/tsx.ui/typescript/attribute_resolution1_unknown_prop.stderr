@@ -1,0 +1,17 @@
+error[E0599]: no method named `y` found for struct `Test1PropsBuilder` in the current scope
+  --> src/tsx.ui/typescript/attribute_resolution1_unknown_prop.rs:64:24
+   |
+ 4 | #[derive(Props)]
+   |          ----- method `y` not found for this struct
+...
+64 |     take(tsx! { <Test1 y={0} /> });
+   |                        ^
+   |
+   = help: items from traits can only be used if the trait is implemented and in scope
+   = note: the following trait defines an item `y`, perhaps you need to implement it:
+           candidate #1: `lyon_geom::segment::Segment`
+help: there is a method `s` with a similar name
+   |
+64 -     take(tsx! { <Test1 y={0} /> });
+64 +     take(tsx! { <Test1 s={0} /> });
+   |

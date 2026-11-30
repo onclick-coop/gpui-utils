@@ -1,0 +1,5 @@
+error: tsx!: unknown attribute `foo` on <div>
+  --> src/tsx.ui/vue_core/div_unknown_attr.rs:28:25
+   |
+28 |     let _ = tsx! { <div foo="bar" /> };
+   |                         ^^^

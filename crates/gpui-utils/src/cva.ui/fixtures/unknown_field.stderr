@@ -1,0 +1,13 @@
+error: cva!: unknown field `defaultVariants`
+ --> src/cva.ui/fixtures/unknown_field.rs:3:51
+  |
+3 | cva! { pub mod m { variants: { s: { a: ["x"] } }, defaultVariants: { s: a } } }
+  |                                                   ^^^^^^^^^^^^^^^
+
+warning: unused import: `Prop`
+ --> src/cva.ui/fixtures/unknown_field.rs:2:23
+  |
+2 | use gpui_utils::cva::{Prop, cva};
+  |                       ^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default

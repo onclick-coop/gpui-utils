@@ -1,0 +1,25 @@
+error[E0277]: the trait bound `i32: IntoElement` is not satisfied
+  --> src/tsx.ui/typescript/element_resolution8_component_returns_number.rs:64:10
+   |
+64 |     take(tsx! { <Fnum /> });
+   |     ---- ^^^^^^^^----^^^^^
+   |     |    |       |
+   |     |    |       this tail expression is of type `i32`
+   |     |    the trait `IntoElement` is not implemented for `i32`
+   |     required by a bound introduced by this call
+   |
+   = help: the following other types implement trait `IntoElement`:
+             &'static str
+             Anchored
+             AnimationElement<E>
+             AnyElement
+             AnyView
+             ContainerQuery
+             Cow<'static, str>
+             Deferred
+           and $N others
+note: required by a bound in `take`
+  --> src/tsx.ui/typescript/element_resolution8_component_returns_number.rs:61:17
+   |
+61 | fn take(_: impl IntoElement) {}
+   |                 ^^^^^^^^^^^ required by this bound in `take`

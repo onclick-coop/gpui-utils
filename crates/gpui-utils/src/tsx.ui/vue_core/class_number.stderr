@@ -1,0 +1,10 @@
+error[E0277]: the trait bound `{integer}: Applier<_>` is not satisfied
+  --> src/tsx.ui/vue_core/class_number.rs:28:13
+   |
+28 |     let _ = tsx! { <div class={0} /> };
+   |             ^^^^^^^^^^^^-----^^^^^^^^^
+   |             |           |
+   |             |           required by a bound introduced by this call
+   |             the trait `FnOnce(_)` is not implemented for `{integer}`
+   |
+   = note: required for `{integer}` to implement `Applier<_>`

@@ -1,0 +1,5 @@
+error: cva!: `d` is a true/false variant, so `banana` isn't one of its values
+ --> src/cva.ui/fixtures/bool_default_not_a_bool.rs:3:88
+  |
+3 | cva! { pub mod m { variants: { d: { true: ["t"], false: ["f"] } }, default_variants: { d: banana } } }
+  |                                                                                        ^

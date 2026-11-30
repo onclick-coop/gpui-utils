@@ -1,0 +1,14 @@
+error: Props: `__state` is the builder's own name; rename the prop
+ --> src/tsx.ui/fixtures/fail_props_field_named_state.rs:6:9
+  |
+6 |     pub __state: u32,
+  |         ^^^^^^^
+
+error[E0599]: no associated function or constant named `builder` found for struct `StateProps` in the current scope
+  --> src/tsx.ui/fixtures/fail_props_field_named_state.rs:10:25
+   |
+ 5 | pub struct StateProps {
+   | --------------------- associated function or constant `builder` not found for this struct
+...
+10 |     let _ = StateProps::builder().__state(1).build();
+   |                         ^^^^^^^ associated function or constant not found in `StateProps`

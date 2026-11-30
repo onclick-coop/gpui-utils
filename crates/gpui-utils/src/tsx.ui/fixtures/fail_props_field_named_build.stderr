@@ -1,0 +1,14 @@
+error: Props: `build` is the builder's own name; rename the prop
+ --> src/tsx.ui/fixtures/fail_props_field_named_build.rs:6:9
+  |
+6 |     pub build: u32,
+  |         ^^^^^
+
+error[E0599]: no associated function or constant named `builder` found for struct `ToolProps` in the current scope
+  --> src/tsx.ui/fixtures/fail_props_field_named_build.rs:10:24
+   |
+ 5 | pub struct ToolProps {
+   | -------------------- associated function or constant `builder` not found for this struct
+...
+10 |     let _ = ToolProps::builder().build(1).build();
+   |                        ^^^^^^^ associated function or constant not found in `ToolProps`

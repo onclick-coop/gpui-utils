@@ -1,0 +1,5 @@
+error: tw_color!: unknown color `lavendar-300`
+ --> src/tsx.ui/fixtures/fail_tw_color_unknown.rs:5:23
+  |
+5 |     let _ = tw_color!("lavendar-300");
+  |                       ^^^^^^^^^^^^^^

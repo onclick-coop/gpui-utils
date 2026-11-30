@@ -1,0 +1,5 @@
+error: tsx!: unknown Tailwind classes: größe-4
+ --> src/tsx.ui/fixtures/fail_unknown_class_unicode.rs:4:31
+  |
+4 |     let _ = tsx! { <div class="flex größe-4" /> };
+  |                               ^^^^^^^^^^^^^^

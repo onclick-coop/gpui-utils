@@ -1,0 +1,22 @@
+error[E0277]: <Need> is missing a required prop: `a`, `b`
+  --> src/tsx.ui/fixtures/fail_props_missing_required_message.rs:12:39
+   |
+12 |     let _ = NeedProps::builder().a(1).build();
+   |                                       ^^^^^ a required prop is missing here
+   |
+help: the trait `NeedPropsComplete` is not implemented for `NeedPropsBuilder<Set>`
+  --> src/tsx.ui/fixtures/fail_props_missing_required_message.rs:3:10
+   |
+ 3 | #[derive(Props)]
+   |          ^^^^^
+help: the trait `NeedPropsComplete` is implemented for `NeedPropsBuilder<Set, Set>`
+  --> src/tsx.ui/fixtures/fail_props_missing_required_message.rs:3:10
+   |
+ 3 | #[derive(Props)]
+   |          ^^^^^
+note: required by a bound in `NeedPropsBuilder::<P0, P1>::build`
+  --> src/tsx.ui/fixtures/fail_props_missing_required_message.rs:3:10
+   |
+ 3 | #[derive(Props)]
+   |          ^^^^^ required by this bound in `NeedPropsBuilder::<P0, P1>::build`
+   = note: this error originates in the derive macro `Props` (in Nightly builds, run with -Z macro-backtrace for more info)

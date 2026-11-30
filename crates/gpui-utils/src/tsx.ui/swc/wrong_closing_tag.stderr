@@ -1,0 +1,5 @@
+error: tsx!: expected </p>
+ --> src/tsx.ui/swc/wrong_closing_tag.rs:5:25
+  |
+5 |     let _ = tsx! { <p></div> };
+  |                         ^^^
