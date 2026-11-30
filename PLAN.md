@@ -153,6 +153,39 @@ gpui-utils/
 
 **Steps.** The repo starts with one initial commit of the whole tree. A release needs `cargo fmt --check`, `cargo clippy --workspace --all-targets` and `cargo doc --no-deps` clean, a README (what it is, one example per macro, decision 15's stance, a link to this file), and full Cargo metadata (`description`, `repository`, `readme`, `keywords`, `categories`). Path dependencies also carry a version, so the crates can publish to crates.io later, in dependency order: `tw-core`, then `gpui-utils-macros`, then `gpui-utils`. Each release is tagged `vX.Y.Z`.
 
+## Release 0.2.0
+
+**What 0.2.0 is.** 0.2.0 replaces the router's string names with the `routes!` macro from decision 16. Everything else ships as in 0.1.0. It's a breaking change for routing only.
+
+**The macro.** It's shaped like a Vue Router config, and the app names the enum it generates, as `cva!` takes a module name:
+
+```rust
+routes! {
+    pub enum Page {
+        playground: { title: "Showcase" },
+        playground_switch: { title: "Switch", redirect: switch_variants, children: {
+            switch_variants: {},
+        }},
+        user: { params: { id } },
+    }
+}
+
+router::init(Page::Playground, cx);
+router::push(Page::PlaygroundSwitch, cx);
+router::push(Page::User { id: "7".into() }, cx);
+let route = router::current::<Page>(cx);
+if route.is_active(Page::PlaygroundSwitch) { /* within the Switch section */ }
+```
+
+- **The enum:** each route becomes a variant in CamelCase, as `cva!` names its variants. A route's params become the variant's fields, so a missing or misspelled param is a compile error.
+- **Compile-time checks:** the macro rejects duplicate names, a redirect to a route that doesn't exist, a redirect loop, and an initial or redirect target that needs params it can't supply.
+- **What `Page` provides:** `Page::title()`, `Page::parent()` and `Page::name()`. The macro also implements a `Routes` trait that the router is generic over, so each app's route type gets its own router global.
+- **What goes:** `RouteRecord`, `RouteLocation` and string names. `push`, `replace` and `init` can't fail any more, so they return `()` instead of `Result<_, NoMatch>`, and `NoMatch` goes too. `back`, `forward`, `go` and `bind_keys` stay as they are.
+- **The current route:** the old `Route` struct becomes `CurrentRoute<Page>`, holding the route (with its params), `matched` outermost first, and the nearest title. `is_active` and `is_exact_active` take a `Page`, and compare the variant without its params.
+- **Where it lives:** the parser and checks go in `tw-core`, beside cva's (decision 10). The expansion goes in `gpui-utils-macros/src/routes_expand.rs`, and the runtime in `gpui-utils/src/router.rs`. Tests sit beside each, with trybuild cases for every rejected config in `src/router.ui/`.
+
+**Steps.** These are the same as 0.1.0's: fmt, clippy and doc clean, every test passing, and the README's routing section rewritten around `routes!`. Then the version goes to 0.2.0 in all three crates, and the release is tagged `v0.2.0`. It's still GitHub only, with no crates.io publish.
+
 ## Decision log
 
 All decided 2026-11-30, agreed by three independent reviews.
@@ -182,4 +215,6 @@ All decided 2026-11-30, agreed by three independent reviews.
     - `calc()` of plain numbers and lengths (`calc(0.25rem * 4)`, `calc(1.75 / 1.125)`) is evaluated by the comparison: one operator at a time, with `rem` at the theme's size.
     - A `var(--tw-*, fallback)` takes its fallback, as it does when no other class sets that variable.
     - Tailwind's composition variables without a fallback (`--tw-shadow`, `--tw-ring-shadow`, `--tw-gradient-*`, `--tw-mask-*`) need the cascade and `@property` defaults. Classes whose CSS uses them aren't compared by style; they're still checked for acceptance by the class diff, and listed as one exception group per variable family.
+16. **Macros only where they earn it.** A macro is used only when it checks something at compile time that plain Rust can't, or generates the types that do the checking. `tw!`, `tw_class!` and `tw_color!` parse class strings; `tsx!` parses markup; `cva!` generates the variant enums and `Props`; `#[derive(Props)]` generates the typed builder. Each turns a mistake that would show at run time into a compile error. The router follows the same rule: a `routes!` macro, shaped like a Vue Router config (`name: { title: ..., redirect: ..., children: { ... } }`), generates an enum the app names from the route names, so `push(Page::PlaygroundSwitch)` is checked, and checks the tree as it compiles (duplicate names, a redirect to a route that doesn't exist, a redirect loop, a param a route doesn't declare). It replaces `RouteRecord` and string names in 0.2.0. The README says why each macro exists.
+17. **Only what the README documents.** gpui-utils contains only what its README documents: the helpers and the runtime support their macros expand to. Finished UI widgets belong in the app or component library that uses them. `scrollbar.rs`, `smooth_scroll.rs` and `text_input.rs` were widgets added for components-gpui, so they moved there. `icon.rs`, an svg that falls back to the inherited text color, moved there too: a component library provides that as an `Icon` component, and `tsx!`'s `<svg>` is GPUI's plain `svg()`.
 

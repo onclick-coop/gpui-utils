@@ -14,6 +14,16 @@
 
 - [ ] `cargo publish` tw-core, then gpui-utils-macros, then gpui-utils, once a crates.io release is wanted
 
+## release 0.2.0
+
+- [ ] `routes!` parser and checks in tw-core: duplicates, unknown redirect targets, redirect loops, targets needing params (PLAN.md, Release 0.2.0)
+- [ ] `routes!` expansion: the named enum, params as variant fields, `title`, `parent`, `name`, and the `Routes` trait
+- [ ] Router generic over `Routes`: `init`, `push` and `replace` take the enum and return `()`; `CurrentRoute<R>` replaces `Route`; `RouteRecord`, `RouteLocation` and `NoMatch` removed
+- [ ] Port `router.test.rs` to `routes!`, keeping every behavior it checks, and add trybuild cases in `src/router.ui/` for each rejected config
+- [ ] README routing section rewritten around `routes!`
+- [ ] Version 0.2.0 in all three crates; fmt, clippy, doc and tests clean
+- [ ] Commit, tag `v0.2.0`, push
+
 ## tests
 
 - [x] Move every test beside its code as `foo.test.rs`, with upstream checks as `*.upstream.test.rs` and trybuild cases in `src/<domain>.ui/` (decision 14)
@@ -48,6 +58,7 @@
 - [ ] `docs/test-inventory/query.md`: scope and exceptions (decision 7)
 
 ## router
+
 
 - [ ] At least one test per public function (decision 8)
 - [ ] `docs/test-inventory/router.md`: scope and exceptions (decision 8)

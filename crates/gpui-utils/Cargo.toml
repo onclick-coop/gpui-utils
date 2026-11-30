@@ -6,7 +6,7 @@ license.workspace = true
 repository.workspace = true
 readme = "README.md"
 rust-version.workspace = true
-description = "Typed GPUI helpers that mirror web tools: Tailwind classes (`tw!`), class-variance-authority (`cva!`), TSX-like markup (`tsx!`), TanStack Query, and Vue-style router and refs"
+description = "Typed GPUI helpers inspired by web tools: Tailwind classes (`tw!`), class-variance-authority (`cva!`), TSX markup (`tsx!`), TanStack Query, and Vue Router and refs"
 keywords = ["gpui", "tailwind", "cva", "tsx", "ui"]
 categories = ["gui"]
 

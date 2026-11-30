@@ -1,14 +1,14 @@
 # gpui-utils
 
-Typed helpers for [GPUI](https://www.gpui.rs) that mirror the web tools a UI port comes from:
+Typed helpers for [GPUI](https://www.gpui.rs), inspired by the web tools a UI port comes from. None of them is a one-to-one port; each takes what fits GPUI:
 
-- Tailwind classes, with `tw!`, `tw_class!` and `tw_color!`;
-- class-variance-authority, with `cva!`;
-- TSX-like markup, with `tsx!` and `#[derive(Props)]`;
-- TanStack Query;
-- Routing and refs inspired by Vue Router and Vue's `ref()`.
+- Styling inspired by Tailwind CSS, with `tw!`, `tw_class!` and `tw_color!`;
+- Variants inspired by class-variance-authority, with `cva!`;
+- Markup inspired by TSX, with `tsx!` and `#[derive(Props)]`;
+- Data fetching inspired by TanStack Query, in `query`;
+- Routing and refs inspired by Vue Router and Vue's `ref()`, in `router` and `reactive`.
 
-Classes, variants and props are checked at compile time, so a typo is a compile error rather than a silent no-op.
+Classes, variants and props are checked at compile time, so a typo is a compile error.
 
 ## Why
 
@@ -19,7 +19,11 @@ gpui-utils makes it practical to port an existing web codebase to GPUI. A React 
 
 A port then reads like its `.tsx` or `.vue` original, and can be checked against it line by line. Writing every view from scratch in GPUI's builder API isn't needed.
 
-The names and behavior follow each upstream tool, and the tests are ported from those tools' own suites. That way, code ported from them works the way it did on the web. Where GPUI can't do what CSS or the browser does, the gap is a compile error or a documented exception, never a silent difference.
+It also makes a UI easier to read and audit. A class string, a variant config or a block of markup says what a view looks like in one place. The same view written with GPUI's builder chain spreads it across many method calls. GPUI's builder API is fine for small projects; these helpers pay off as a codebase grows and more people need to read it.
+
+And the interfaces are familiar. Tailwind, class-variance-authority, TSX, TanStack Query and Vue Router are already widely known, so most people start with an interface they've used before instead of learning a new one. That makes onboarding faster, and code written by a web developer reads the way they expect.
+
+Each helper follows its tool's names and behavior closely, and its tests are ported from that tool's own suite. Ported code behaves as it did on the web wherever GPUI can do the same. Where GPUI can't, the gap is a compile error or a documented exception.
 
 ## Tested on
 
@@ -30,7 +34,7 @@ gpui-utils is built and tested against `gpui-pre` 0.3.12. It runs on desktop, an
 gpui-utils = { git = "https://github.com/onclick-coop/gpui-utils", tag = "v0.1.0" }
 ```
 
-## Tailwind classes
+## Styling, inspired by Tailwind CSS
 
 ```rust
 use gpui::{div, prelude::*};
@@ -44,13 +48,13 @@ Values come from your crate's `tw.theme.json`, so class names and sizes are your
 
 ### Tailwind as the abstraction, not CSS
 
-Tailwind is here because it's a good vocabulary for styling, not because GPUI needs CSS. Its class names are small, composable, and widely known, and they already describe most UI in plain words: `flex`, `gap-3`, `rounded-lg`, `hover:bg-zinc-800`. A team that knows Tailwind can style GPUI without learning a new API, and a web codebase brings most of its styling along as written.
+Tailwind is here because it's a good vocabulary for styling. Its class names are small, composable, and widely known, and they already describe most UI in plain words: `flex`, `gap-3`, `rounded-lg`, `hover:bg-zinc-800`. A team that knows Tailwind can style GPUI without learning a new API, and a web codebase brings most of its styling along as written.
 
 So `tw!` adopts Tailwind's naming and leaves the browser behind. There's no stylesheet, cascade or selector engine. Each class compiles straight to GPUI style calls, with values from your theme, before your app runs. That keeps styling fast, typed, and predictable, and it sets the boundary for what's supported: a class is in when it maps cleanly onto something GPUI can draw.
 
-Features that only make sense inside a browser stay out, and each rejection is a compile error rather than a silent no-op. That covers the cascade, selector variants like `group-hover:`, and viewport units. Every one is listed with its reason in [`docs/tailwind-unsupported.md`](docs/tailwind-unsupported.md). That list isn't fixed: support grows as GPUI does, and as more of CSS turns out to map simply.
+Features that only make sense inside a browser stay out, and each rejection is a compile error. That covers the cascade, selector variants like `group-hover:`, and viewport units. Every one is listed with its reason in [`docs/tailwind-unsupported.md`](docs/tailwind-unsupported.md). That list isn't fixed: support grows as GPUI does, and as more of CSS turns out to map simply.
 
-## Variants with `cva!`
+## Variants, inspired by class-variance-authority
 
 ```rust
 use gpui_utils::cva::{Prop, cva};
@@ -71,9 +75,9 @@ let props = button::Props { size: Prop::Is(button::Size::Lg), ..Default::default
 let styled = button::apply(div(), &props);
 ```
 
-Each variant becomes an enum, so a wrong variant or value is a compile error, like TypeScript's `VariantProps`. Classes resolve in class-variance-authority 0.7.1's order.
+Inspired by class-variance-authority 0.7.1: the same config shape, with classes resolved in the same order. Unlike cva, each variant becomes an enum, so a wrong variant or value is a compile error, as TypeScript's `VariantProps` makes it, and `#[tailwind]` configs style GPUI elements directly.
 
-## Markup with `tsx!`
+## Markup, inspired by TSX
 
 ```rust
 use gpui_utils::{Props, tsx};
@@ -95,9 +99,9 @@ let view = tsx! {
 };
 ```
 
-Lowercase tags are GPUI elements, and `class` compiles through `tw!`. A capitalized tag calls a component through its `#[derive(Props)]` builder. A missing, repeated, unknown or wrongly typed prop is a compile error.
+Inspired by TSX, and checked against the JSX cases of swc, TypeScript, Deno and Vue. It expands to GPUI builder calls, not React elements. Lowercase tags are GPUI elements, and `class` compiles through `tw!`. An `<svg>` is GPUI's `svg()`, which draws in a text color set on the svg itself; an icon that takes its parent's color, as `fill="currentColor"` does, is a component's job. A capitalized tag calls a component through its `#[derive(Props)]` builder. A missing, repeated, unknown or wrongly typed prop is a compile error.
 
-## Query with TanStack's API
+## Query, inspired by TanStack Query
 
 ```rust
 use gpui_utils::query::{MutationOptions, QueryClient, QueryKey, QueryOptions, UseMutation, UseQuery, use_mutation, use_query};
@@ -143,7 +147,7 @@ impl Render for Todos {
 }
 ```
 
-TanStack Query v5 with snake_case names: query keys typed by their data, stale times, `select`, mutations that invalidate by key prefix, retries, and refetching. It's behind the `query` feature, which is on by default. [`src/query/README.md`](crates/gpui-utils/src/query/README.md) lists the differences from TanStack.
+Inspired by TanStack Query v5, not a port of it. It follows TanStack's names in snake_case and much of its behavior: query keys typed by their data, stale times, `select`, mutations that invalidate by key prefix, retries, and refetching. It runs on GPUI's executor, not a browser, and some of TanStack's features aren't here, such as infinite queries, hydration and persisters. It's behind the `query` feature, which is on by default. [`src/query/README.md`](crates/gpui-utils/src/query/README.md) lists the differences from TanStack.
 
 ## Routing, inspired by Vue Router
 
@@ -183,6 +187,20 @@ fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
 
 Inspired by Vue's `ref()` and `reactive()`, not a port of Vue's reactivity. `use_ref` keeps a value in GPUI's element state across renders, and `reactive` does the same for a whole struct. Every `set` or `update` renders the view again, as assigning to a Vue ref does. Unlike Vue, there are no proxies, `computed` or automatic dependency tracking, so values are read and written through `cx`.
 
+## Why macros
+
+gpui-utils uses a macro only where it checks something at compile time that plain Rust can't, or generates the types that do the checking. Each one turns a mistake that would otherwise show up at run time into a compile error:
+
+| Macro | What it checks |
+| --- | --- |
+| `tw!`, `tw_class!` | Parses Tailwind class strings at compile time, so an unknown class or theme value is an error. |
+| `tw_color!` | Resolves a theme color at compile time, so a misspelled color is an error. |
+| `cva!` | Generates an enum per variant and a typed `Props`, so a wrong variant name or value is an error, as TypeScript's `VariantProps` makes it. |
+| `tsx!` | Parses markup that isn't Rust syntax, checking tags, attributes and classes. |
+| `#[derive(Props)]` | Generates a builder that tracks required props in its type, so a missing, repeated or wrongly typed prop is an error. |
+
+Routing follows the same rule. In 0.2.0, a `routes!` macro shaped like a Vue Router config will generate an enum of the route names, so navigating to a misspelled route is an error. It will also check the route tree as it compiles: duplicate names, redirects to routes that don't exist, redirect loops, and undeclared params.
+
 ## Crates
 
 | Crate | What it is |
@@ -197,7 +215,7 @@ Inspired by Vue's `ref()` and `reactive()`, not a port of Vue's reactivity. `use
 
 ## License
 
-[MIT](LICENSE). The code we wrote ourselves is copyright Onclick LLC. Some of the code and tests are translated to Rust from these projects:
+[MIT](LICENSE), copyright 2026 Onclick LLC. Parts of the code and tests are translated to Rust from these projects:
 
 - [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss) copyright Tailwind Labs, Inc. (MIT): class names and behavior, and parser cases
 - [class-variance-authority](https://github.com/joe-bell/cva) copyright Joe Bell (Apache-2.0): `cva!`'s config and resolution
