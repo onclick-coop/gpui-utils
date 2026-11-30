@@ -12,6 +12,10 @@ gpui-utils/
   TODO.md                         what's left to build, by domain
   .gitignore                      target/ and node_modules/
   rustfmt.toml                     the house width: 140 columns, small heuristics at Max
+  .github/
+    workflows/
+      check.yaml                  fmt, clippy, tests and docs, each its own job; runs on pull requests and gates a release
+      release.yaml                on a push to main: the checks, then a GitHub release tagged v<version> if that tag is new
   crates/
     tw-core/                      the tw parser and the cva config parser, as a plain library (decision 10)
       Cargo.toml
@@ -117,6 +121,8 @@ gpui-utils/
         reactive.test.rs          decision 9
 
   scripts/                        Node and TypeScript (decision 1); the scripts in decisions 4-7 and 12-13 come next
+    ci/
+      create-release.sh           cuts the release for crates/gpui-utils' version, with the commits since the last tag as notes
     package.json                  upstream packages, pinned exactly (decision 11): tailwindcss 4.3.3 so far
     package-lock.json
 
