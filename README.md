@@ -99,7 +99,7 @@ let view = tsx! {
 };
 ```
 
-Inspired by TSX, and checked against the JSX cases of swc, TypeScript, Deno and Vue. It expands to GPUI builder calls, not React elements. Lowercase tags are GPUI elements, and `class` compiles through `tw!`. An `<svg>` is GPUI's `svg()`, which draws in a text color set on the svg itself; an icon that takes its parent's color, as `fill="currentColor"` does, is a component's job. A capitalized tag calls a component through its `#[derive(Props)]` builder. A missing, repeated, unknown or wrongly typed prop is a compile error.
+Inspired by TSX, and checked against the JSX cases of swc, TypeScript, Deno and Vue. It expands to GPUI builder calls, not React elements. Lowercase tags are GPUI elements, and `class` compiles through `tw!`. A capitalized tag calls a component through its `#[derive(Props)]` builder. A missing, repeated, unknown or wrongly typed prop is a compile error.
 
 ## Query, inspired by TanStack Query
 
