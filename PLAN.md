@@ -15,7 +15,7 @@ gpui-utils/
   .github/
     workflows/
       check.yaml                  fmt, clippy, tests and docs, each its own job; runs on pull requests and gates a release
-      release.yaml                on a push to main: the checks, then a GitHub release tagged v<version> if that tag is new
+      release.yaml                on a push to main: the checks, then a GitHub release tagged release-<run number>
   crates/
     tw-core/                      the tw parser and the cva config parser, as a plain library (decision 10)
       Cargo.toml
@@ -122,7 +122,7 @@ gpui-utils/
 
   scripts/                        Node and TypeScript (decision 1); the scripts in decisions 4-7 and 12-13 come next
     ci/
-      create-release.sh           cuts the release for crates/gpui-utils' version, with the commits since the last tag as notes
+      create-release.sh           tags release-<run number>, with the commits since the last release-* tag as notes, as the *-utils repos do
     package.json                  upstream packages, pinned exactly (decision 11): tailwindcss 4.3.3 so far
     package-lock.json
 
@@ -157,7 +157,7 @@ gpui-utils/
 
 **gpui-pre.** 0.1.0 stays on `gpui-pre = "=0.3.12"`, though 0.3.15 is out: components-gpui and its `gpui-pre-platform` pin the same exact version, and an exact pin means every crate in an app must agree, so moving it is a change made in step with them.
 
-**Steps.** The repo starts with one initial commit of the whole tree. A release needs `cargo fmt --check`, `cargo clippy --workspace --all-targets` and `cargo doc --no-deps` clean, a README (what it is, one example per macro, decision 15's stance, a link to this file), and full Cargo metadata (`description`, `repository`, `readme`, `keywords`, `categories`). Path dependencies also carry a version, so the crates can publish to crates.io later, in dependency order: `tw-core`, then `gpui-utils-macros`, then `gpui-utils`. Each release is tagged `vX.Y.Z`.
+**Steps.** The repo starts with one initial commit of the whole tree. A release needs `cargo fmt --check`, `cargo clippy --workspace --all-targets` and `cargo doc --no-deps` clean, a README (what it is, one example per macro, decision 15's stance, a link to this file), and full Cargo metadata (`description`, `repository`, `readme`, `keywords`, `categories`). Path dependencies also carry a version, so the crates can publish to crates.io later, in dependency order: `tw-core`, then `gpui-utils-macros`, then `gpui-utils`. Every push to `main` that passes the checks cuts a GitHub release tagged `release-<run number>`, as the `*-utils` repos do. The crate version in `Cargo.toml` changes only when the API does.
 
 ## Release 0.2.0
 
@@ -190,7 +190,7 @@ if route.is_active(Page::PlaygroundSwitch) { /* within the Switch section */ }
 - **The current route:** the old `Route` struct becomes `CurrentRoute<Page>`, holding the route (with its params), `matched` outermost first, and the nearest title. `is_active` and `is_exact_active` take a `Page`, and compare the variant without its params.
 - **Where it lives:** the parser and checks go in `tw-core`, beside cva's (decision 10). The expansion goes in `gpui-utils-macros/src/routes_expand.rs`, and the runtime in `gpui-utils/src/router.rs`. Tests sit beside each, with trybuild cases for every rejected config in `src/router.ui/`.
 
-**Steps.** These are the same as 0.1.0's: fmt, clippy and doc clean, every test passing, and the README's routing section rewritten around `routes!`. Then the version goes to 0.2.0 in all three crates, and the release is tagged `v0.2.0`. It's still GitHub only, with no crates.io publish.
+**Steps.** These are the same as 0.1.0's: fmt, clippy and doc clean, every test passing, and the README's routing section rewritten around `routes!`. Then the version goes to 0.2.0 in all three crates; the push cuts its `release-<run number>`. It's still GitHub only, with no crates.io publish.
 
 ## Decision log
 

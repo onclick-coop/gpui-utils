@@ -22,7 +22,7 @@
 - [ ] Port `router.test.rs` to `routes!`, keeping every behavior it checks, and add trybuild cases in `src/router.ui/` for each rejected config
 - [ ] README routing section rewritten around `routes!`
 - [ ] Version 0.2.0 in all three crates; fmt, clippy, doc and tests clean
-- [ ] Commit, tag `v0.2.0`, push
+- [ ] Commit and push; the release workflow cuts the release
 
 ## tests
 

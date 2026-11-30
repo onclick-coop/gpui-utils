@@ -18,7 +18,6 @@ jobs:
   check:
     uses: ./.github/workflows/check.yaml
 
-  # Releases go to GitHub only, tagged v<version>; nothing publishes to crates.io yet.
   release:
     name: Create Release
     needs: check
