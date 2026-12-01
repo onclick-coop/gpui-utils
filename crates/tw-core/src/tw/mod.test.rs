@@ -225,7 +225,17 @@ mod added_in_0_2 {
             let styles = parse(class).unwrap_or_else(|| panic!("{class} parses"));
             assert_eq!(flat(&styles.base), call, "{class}");
         }
-        for class in ["aspect-0/1", "aspect-1.5/1", "aspect-1.5", "aspect-[x]", "aspect-"] {
+        for class in [
+            "aspect-0/1",
+            "aspect-1.5/1",
+            "aspect-1.5",
+            "aspect-[x]",
+            "aspect-",
+            "aspect-[NaN]",
+            "aspect-[inf]",
+            "aspect-[1e30/1e-30]",
+            "aspect-[1e-30/1e30]",
+        ] {
             assert!(parse(class).is_none(), "{class} is rejected");
         }
     }
@@ -243,13 +253,18 @@ mod added_in_0_2 {
     #[test]
     fn groups_and_group_hover() {
         let styles = parse("group group-hover:bg-red-500").expect("group and group-hover: parse");
-        assert_eq!(styles.groups, ["group"]);
-        assert_eq!(styles.group_hover.len(), 1);
-        assert_eq!(styles.group_hover[0].0, "group");
-        assert!(flat(&styles.group_hover[0].1).contains(".bg("));
+        assert_eq!(styles.group.as_deref(), Some("group"));
+        let (name, calls) = styles.group_hover.as_ref().unwrap();
+        assert_eq!(name, "group");
+        assert!(flat(calls).contains(".bg("));
         let named = parse("group/card group-hover/card:flex").expect("named groups parse");
-        assert_eq!(named.groups, ["card"]);
-        assert_eq!(named.group_hover[0].0, "card");
+        assert_eq!(named.group.as_deref(), Some("card"));
+        assert_eq!(named.group_hover.as_ref().unwrap().0, "card");
+        // GPUI keeps one group-hover style per element, so every group-hover: class lands in it.
+        let merged = parse("group-hover:bg-red-500 group-hover:opacity-50").expect("two group-hover: classes merge");
+        let calls = flat(&merged.group_hover.as_ref().unwrap().1);
+        assert!(calls.contains(".bg(") && calls.contains(".opacity("), "{calls}");
+        assert!(parse("group group").is_some(), "the same group twice is one group");
         for class in [
             "group/",
             "group-hover/:flex",
@@ -258,6 +273,8 @@ mod added_in_0_2 {
             "group-hover:from-red-500",
             "group-focus:flex",
             "peer-hover:flex",
+            "group/a group/b",
+            "group-hover/a:flex group-hover/b:flex",
         ] {
             assert!(parse(class).is_none(), "{class} is rejected");
         }

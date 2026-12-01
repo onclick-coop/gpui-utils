@@ -31,7 +31,7 @@ gpui-utils is built and tested against `gpui-pre` 0.3.12. It runs on desktop, an
 
 ```toml
 [dependencies]
-gpui-utils = { git = "https://github.com/onclick-coop/gpui-utils", tag = "0.2.0" }
+gpui-utils = { git = "https://github.com/onclick-coop/gpui-utils", tag = "0.2.1" }
 ```
 
 ## Styling, inspired by Tailwind CSS
@@ -176,7 +176,7 @@ if route.is_active(Page::PlaygroundSwitch) { /* within the Switch section */ }
 
 Inspired by Vue Router, not a port of it: routes are found by name, not by URL. `routes!` takes a config shaped like Vue Router's and generates an enum with a variant per route, in CamelCase, with its params as fields. A misspelled route or param is a compile error, and so is a name used twice, a redirect to a route that doesn't exist or needs params, or a redirect loop.
 
-Like Vue Router, it has titles, redirects, nested routes and params over one shared history, and a view that observes `router::router::<Page>(cx)` renders again on every navigation. Unlike it, there are no paths, query strings or hashes, since a GPUI app has no address bar.
+An app has one router and one route type, so `router::init` runs once; a second call panics. Like Vue Router, it has titles, redirects, nested routes and params over one shared history, and a view that observes `router::router::<Page>(cx)` renders again on every navigation. Unlike it, there are no paths, query strings or hashes, since a GPUI app has no address bar.
 
 ## Refs, inspired by Vue
 

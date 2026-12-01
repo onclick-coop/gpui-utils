@@ -75,7 +75,7 @@ gpui-utils/
           - fluid_px, fluid_at: a size that scales between two viewport widths
           - TwClass, TwParts, apply_parts: a class string's base, hover, focus-visible and breakpoint parts, applied at runtime
           - TwColor: a theme color's channels, as `tw_color!` resolves it
-        tw.test.rs                `tw!` and `cva!` with aspect ratios, focus and groups, rendered; and the layout space each scrollbar width reserves, since GPUI paints no scrollbar
+        tw.test.rs                `tw!` and `cva!` with the new classes compiled and rendered: aspect ratios measured, and the layout space each scrollbar width reserves, since GPUI paints no scrollbar
         tw.upstream.test.rs       decision 4: the class diff and the styles comparison, with GPUI's Style written back as CSS; waits on upstream data
         cva.rs                    the runtime side of `cva!`
           - Prop: Unset (`undefined`, the default applies), Null (`null`, the variant is off), Is(value)
@@ -207,6 +207,15 @@ if route.is_active(Page::PlaygroundSwitch) { /* within the Switch section */ }
 
 **Steps.** These are the same as 0.1.0's: fmt, clippy and doc clean, every test passing, and the README's routing section rewritten around `routes!`. Then the version goes to 0.2.0 in all three crates; the push cuts its `release-<run number>` and tags `0.2.0`. It's still GitHub only, with no crates.io publish.
 
+## Release 0.2.1
+
+**What 0.2.1 is.** Fixes from reviewing 0.2.0, with no new features:
+- **Merged `group-hover:` classes:** they now merge into one `group_hover` call per element. GPUI keeps one group-hover style per element, so before this, each class replaced the one before. A second group name on one element is rejected.
+- **One router per app:** `router::init` panics on a second call, since `back`, `forward` and the history keys move one history. The README says so.
+- **Bad aspect ratios:** an `aspect-[…]` ratio that isn't a finite number above zero is rejected. Before, `NaN`, `inf` and an overflowing ratio crashed the macro, and an underflowing ratio became a zero ratio.
+- **Route names:** `routes!` rejects two names that become the same variant, a Rust keyword as a route name, and a route field given twice.
+- **Tests:** `src/tw.test.rs` measures the `aspect-[4/3]` card, and checks the layout space each scrollbar width reserves.
+
 ## Decision log
 
 All decided 2026-11-30, agreed by three independent reviews.
@@ -241,5 +250,5 @@ All decided 2026-11-30, agreed by three independent reviews.
 18. **Releases and versions.** These are two systems.
     - **Releases:** a release says a commit passed every check. Each push to `main` that changes more than docs runs the checks and cuts a GitHub release tagged `release-<run number>`, as the `*-utils` repos do. A push is a release, so work is committed locally and pushed only when it's ready to go out.
     - **Versions:** a version says what the API is. The `Cargo.toml` version changes by hand, following semver, only when the API does; before 1.0, a minor bump such as 0.2.0 is a breaking change. The first release carrying a new version is also tagged with the bare version, such as `0.1.0`, without a `v`.
-    - **Installing:** users pin a version tag, as the README's install line does (`tag = "0.2.0"`).
+    - **Installing:** users pin a version tag, as the README's install line does (`tag = "0.2.1"`).
 

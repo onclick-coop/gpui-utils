@@ -74,18 +74,24 @@ impl Parse for RoutesInput {
 /// Routes at one level, `name: { ... },`, appending each before its children.
 fn parse_routes(input: ParseStream, parent: Option<usize>, routes: &mut Vec<Route>) -> syn::Result<()> {
     while !input.is_empty() {
-        let key: Ident = syn::ext::IdentExt::parse_any(input)?;
+        // A plain identifier, so a keyword such as `self` or `type` isn't a route name.
+        let key: Ident = input.parse()?;
         input.parse::<Token![:]>()?;
         let fields;
         braced!(fields in input);
         let index = routes.len();
         routes.push(Route { key, title: None, redirect: None, params: Vec::new(), parent });
+        let mut seen: Vec<String> = Vec::new();
         while !fields.is_empty() {
             let field: Ident = fields.parse()?;
             fields.parse::<Token![:]>()?;
+            if seen.contains(&field.to_string()) {
+                return Err(syn::Error::new(field.span(), format!("routes!: `{field}` is given twice")));
+            }
+            seen.push(field.to_string());
             match field.to_string().as_str() {
                 "title" => routes[index].title = Some(fields.parse()?),
-                "redirect" => routes[index].redirect = Some(syn::ext::IdentExt::parse_any(&fields)?),
+                "redirect" => routes[index].redirect = Some(fields.parse()?),
                 "params" => {
                     let list;
                     braced!(list in fields);
@@ -120,6 +126,13 @@ pub fn check(input: &RoutesInput) -> syn::Result<()> {
             let mut error = syn::Error::new(route.key.span(), format!("routes!: `{}` is defined twice", route.key));
             error.combine(syn::Error::new(routes[first].key.span(), "first defined here"));
             return Err(error);
+        }
+        // Two names can make one variant: `foo_bar` and `foo__bar` are both `FooBar`.
+        if let Some(first) = routes[..index].iter().find(|r| r.variant() == route.variant()) {
+            return Err(syn::Error::new(
+                route.key.span(),
+                format!("routes!: `{}` and `{}` both become the variant `{}`", first.key, route.key, route.variant()),
+            ));
         }
         let mut seen = std::collections::BTreeSet::new();
         for param in &route.params {

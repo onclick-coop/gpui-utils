@@ -14,8 +14,8 @@ pub(crate) fn expand(element: Expr, styles: tw_core::tw::Styles) -> proc_macro2:
         let calls = &styles.focus;
         quote!(let __el = __el.focus(|__s| __s #(#calls)*);)
     });
-    let groups = styles.groups.iter().map(|name| quote!(let __el = __el.group(#name);));
-    let group_hover = styles.group_hover.iter().map(|(name, calls)| quote!(let __el = __el.group_hover(#name, |__s| __s #(#calls)*);));
+    let group = styles.group.as_ref().map(|name| quote!(let __el = __el.group(#name);));
+    let group_hover = styles.group_hover.as_ref().map(|(name, calls)| quote!(let __el = __el.group_hover(#name, |__s| __s #(#calls)*);));
     let focus_visible = (!styles.focus_visible.is_empty()).then(|| {
         let calls = &styles.focus_visible;
         quote!(let __el = __el.focus_visible(|__s| __s #(#calls)*);)
@@ -36,11 +36,11 @@ pub(crate) fn expand(element: Expr, styles: tw_core::tw::Styles) -> proc_macro2:
         #[allow(unused_imports)]
         use ::gpui_utils::tw::{TwExt as _, TwFields as _};
         let __el = #element #(#base)*;
-        #(#groups)*
+        #group
         #hover
         #focus
         #focus_visible
-        #(#group_hover)*
+        #group_hover
         #(#responsive)*
         __el
     }}

@@ -7,7 +7,7 @@ use super::*;
 /// state, so several class strings can be merged before they reach an element.
 pub fn parts_tokens(styles: &Styles) -> TokenStream {
     // A group is an element method, not a style, so a merged style function can't carry it.
-    if !styles.groups.is_empty() || !styles.group_hover.is_empty() {
+    if styles.group.is_some() || styles.group_hover.is_some() {
         return quote!(compile_error!(
             "`group` and `group-hover:` need an element, so they work in `tw!` and `tsx!` but not in `cva!` or `tw_class!`"
         ));

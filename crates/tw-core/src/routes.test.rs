@@ -51,6 +51,9 @@ fn rejects_bad_trees() {
         ("enum P { a: { params: { id, id } } }", "the param `id` is listed twice"),
         ("enum P { a: { path: \"/a\" } }", "unknown field `path`"),
         ("enum P {}", "at least one route"),
+        ("enum P { foo_bar: {}, foo__bar: {} }", "both become the variant `FooBar`"),
+        ("enum P { a: { title: \"A\", title: \"B\" } }", "`title` is given twice"),
+        ("enum P { self: {} }", "expected identifier"),
     ];
     for (source, message) in cases {
         let error = checked(source).err().unwrap_or_else(|| panic!("{source} should fail"));

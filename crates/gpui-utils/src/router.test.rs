@@ -78,9 +78,28 @@ fn redirects_children_matched_and_titles(cx: &mut TestAppContext) {
         router::push(Page::SwitchBehavior, cx);
         assert_eq!(router::current::<Page>(cx).title, Some("Behavior"));
     });
+}
+
+#[gpui::test]
+fn the_initial_route_redirects(cx: &mut TestAppContext) {
     cx.update(|cx| {
         router::init(Page::Switch, cx);
-        assert_eq!(router::current::<Page>(cx).route, Page::SwitchVariants, "the initial route redirects too");
+        assert_eq!(router::current::<Page>(cx).route, Page::SwitchVariants);
+    });
+}
+
+routes! {
+    enum Other {
+        elsewhere: {},
+    }
+}
+
+#[gpui::test]
+#[should_panic(expected = "router::init runs once per app")]
+fn a_second_router_panics(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        router::init(Page::Home, cx);
+        router::init(Other::Elsewhere, cx);
     });
 }
 

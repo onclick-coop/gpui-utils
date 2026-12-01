@@ -536,5 +536,10 @@ pub(crate) fn aspect(value: &str) -> Option<Vec<TokenStream>> {
             width / height
         }
     };
+    // `[NaN]`, `[inf]`, an overflowing `[1e30/1e-30]` and an underflowing `[1e-30/1e30]` parse as
+    // numbers but aren't ratios.
+    if !(ratio.is_finite() && ratio > 0.) {
+        return None;
+    }
     Some(vec![quote!(.aspect_ratio(#ratio))])
 }

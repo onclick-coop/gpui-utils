@@ -16,9 +16,15 @@ struct Card;
 
 impl Render for Card {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        tw!(div().id("card"), "group aspect-[4/3] w-32 scrollbar-none overflow-hidden focus:opacity-50")
+        // The card sits inside a plain parent, since GPUI sizes a view's root element to the window.
+        div().child(
+            tw!(
+                div().id("card").debug_selector(|| "card".into()),
+                "group aspect-[4/3] w-32 scrollbar-none overflow-hidden focus:opacity-50"
+            )
             .child(tw!(div().id("label").debug_selector(|| "label".into()), "group-hover:opacity-50 aspect-square w-4"))
-            .child(card::apply(div().id("cva"), &card::Props::default()))
+            .child(card::apply(div().id("cva"), &card::Props::default())),
+        )
     }
 }
 
@@ -28,6 +34,8 @@ fn the_new_classes_render(cx: &mut TestAppContext) {
     cx.run_until_parked();
     let bounds = cx.debug_bounds("label").expect("the label renders");
     assert_eq!(bounds.size.width, bounds.size.height, "aspect-square keeps the label square");
+    let card = cx.debug_bounds("card").expect("the card renders");
+    assert_eq!((f32::from(card.size.width), f32::from(card.size.height)), (128., 96.), "aspect-[4/3] at 128px wide is 96px tall");
 }
 
 struct Scrollers;

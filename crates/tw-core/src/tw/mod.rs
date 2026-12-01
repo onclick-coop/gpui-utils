@@ -36,10 +36,12 @@ pub struct Styles {
     pub hover: Vec<TokenStream>,
     pub focus: Vec<TokenStream>,
     pub focus_visible: Vec<TokenStream>,
-    /// Group names this element takes (`group`, `group/name`), for its children's `group-hover:`.
-    pub groups: Vec<String>,
+    /// The group this element names (`group`, `group/name`), for its children's `group-hover:`.
+    /// GPUI gives an element one group, so a second name is rejected.
+    pub group: Option<String>,
     /// Calls that apply while a named ancestor group is hovered (`group-hover:`, `group-hover/name:`).
-    pub group_hover: Vec<(String, Vec<TokenStream>)>,
+    /// GPUI gives an element one group-hover style, so the classes merge, under one group name.
+    pub group_hover: Option<(String, Vec<TokenStream>)>,
     /// Calls that apply from a breakpoint's width up (`min`) or below it (`max`).
     pub responsive: Vec<(Bound, f32, Vec<TokenStream>)>,
     /// Transition classes, which describe motion rather than a static style.
@@ -231,13 +233,20 @@ fn parse_class(class: &str, styles: &mut Styles) -> Option<()> {
         if name.is_empty() {
             return None;
         }
-        styles.groups.push(name.to_owned());
+        match &styles.group {
+            Some(existing) if existing != name => return None,
+            _ => styles.group = Some(name.to_owned()),
+        }
         return Some(());
     }
     // A group's hover takes plain style calls only; its gradient and shadows would need their own merge.
     if let Some(group) = group_hover {
         let calls = utility(rest)?;
-        styles.group_hover.push((group, calls));
+        match &mut styles.group_hover {
+            Some((existing, merged)) if *existing == group => merged.extend(calls),
+            Some(_) => return None,
+            None => styles.group_hover = Some((group, calls)),
+        }
         return Some(());
     }
     if let Some(()) = gradient_stop(rest, &states, &mut styles.gradient) {

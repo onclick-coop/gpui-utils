@@ -24,8 +24,8 @@
 //! and `routes!` checks the tree as it compiles: no name twice, no redirect to a route that
 //! doesn't exist or needs params, and no redirect loop.
 //!
-//! The router is a GPUI [`Global`] holding one [`Router`] entity per route type, so every view
-//! shares one history, as an app shares one Vue Router. Navigating notifies the entity, so a
+//! The router is a GPUI [`Global`] holding one [`Router`] entity, for the app's one route type,
+//! so every view shares one history, as an app shares one Vue Router. Navigating notifies the entity, so a
 //! view that observes it renders the new route, as a component using `useRoute()` does.
 //!
 //! Left out, since a GPUI app has no address bar: paths, the query string, the hash, and
@@ -157,8 +157,10 @@ struct GlobalHistory(Go);
 impl Global for GlobalHistory {}
 
 /// Creates the app's router, starting at `initial`, once at startup: `createRouter` and
-/// `app.use(router)`.
+/// `app.use(router)`. An app has one router and one route type, since `back`, `forward` and
+/// the history keys move a single history; a second call panics.
 pub fn init<R: Routes>(initial: R, cx: &mut App) {
+    assert!(!cx.has_global::<GlobalHistory>(), "router::init runs once per app, with one route type");
     let entity = cx.new(|_| Router::new(initial));
     cx.set_global(GlobalRouter(entity));
     cx.set_global(GlobalHistory(Rc::new(|delta, cx| router::<R>(cx).update(cx, |router, cx| router.go(delta, cx)))));
