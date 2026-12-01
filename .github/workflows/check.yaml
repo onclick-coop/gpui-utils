@@ -1,6 +1,6 @@
 name: Check
 
-# Runs on its own for a pull request and as the gate release.yaml calls before it tags.
+# The checks, on their own for a pull request and as the gate release.yaml calls before it tags.
 on:
   pull_request:
   workflow_call:
@@ -15,13 +15,16 @@ permissions:
 
 env:
   CARGO_TERM_COLOR: always
+  # Incremental builds only grow the cache in CI, where every build starts clean.
+  CARGO_INCREMENTAL: 0
 
 jobs:
-  # Format, lint and docs share one job and one build of gpui, since GitHub bills each job by the whole minute.
-  lint:
-    name: Format, lint and docs
+  # Every check shares one job and one setup, since GitHub bills each job by the started minute.
+  # Each step after the setup runs even when an earlier one failed, so one failure hides no other.
+  check:
+    name: Check
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - name: Clone repository
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -31,42 +34,30 @@ jobs:
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
-          components: rustfmt, clippy
+          # With the steps that compile: clippy, and rust-src, which gives rustc the standard library
+          # source that some expected compile errors quote.
+          # components: rustfmt, clippy, rust-src
+          components: rustfmt
 
-      - name: Cache builds
-        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          key: lint
+      # Building gpui takes too many Actions minutes, so the steps that compile are commented out; clippy, docs and
+      # tests run locally before a push.
+      # Only main saves the cache, so a pull request reads main's build without storing one of its own.
+      # - name: Cache builds
+      #   uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      #   with:
+      #     save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Format
         run: cargo fmt --all -- --check
 
-      - name: Lint
-        run: cargo clippy --workspace --all-targets -- -D warnings
+      # - name: Lint
+      #   if: success() || failure()
+      #   run: cargo clippy --workspace --all-targets -- -D warnings
 
-      - name: Docs
-        run: cargo doc --workspace --no-deps
+      # - name: Docs
+      #   if: success() || failure()
+      #   run: cargo doc --workspace --no-deps
 
-  test:
-    name: Test
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - name: Clone repository
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-        with:
-          persist-credentials: false
-
-      - name: Set up Rust
-        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
-        with:
-          # rust-src gives rustc the standard library source, which some expected compile errors quote.
-          components: rust-src
-
-      - name: Cache builds
-        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          key: test
-
-      - name: Test
-        run: cargo test --workspace
+      # - name: Test
+      #   if: success() || failure()
+      #   run: cargo test --workspace

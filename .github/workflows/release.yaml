@@ -22,8 +22,10 @@ permissions:
 
 jobs:
   # The checks live in check.yaml so a pull request runs them too; the release waits on that one job.
+  # A called workflow gets no secrets of its own, so the check is handed the submodule token through inherit.
   check:
     uses: ./.github/workflows/check.yaml
+    secrets: inherit
 
   release:
     name: Create Release
