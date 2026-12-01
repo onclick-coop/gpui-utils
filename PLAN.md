@@ -161,7 +161,13 @@ gpui-utils/
 
 ## Release 0.2.0
 
-**What 0.2.0 is.** 0.2.0 replaces the router's string names with the `routes!` macro from decision 16. Everything else ships as in 0.1.0. It's a breaking change for routing only.
+**What 0.2.0 is.** 0.2.0 replaces the router's string names with the `routes!` macro from decision 16, which is a breaking change for routing only. It also adds four groups of Tailwind classes from the Planned list in `docs/tailwind-unsupported.md`, none of them breaking:
+- **`aspect-*`:** `aspect-square`, `aspect-video` and `aspect-[4/3]`, through GPUI's `aspect_ratio` style.
+- **`focus:`:** the plain variant, through GPUI's `.focus(…)` style. `group-focus:` and `peer-focus:` stay unsupported.
+- **`group-hover:`:** hover on a parent marked with the `group` class, through GPUI's named groups (`.group(name)`, `group_hover`). `peer-hover:` stays unsupported.
+- **`scrollbar-*` width:** `scrollbar-auto`, `scrollbar-thin` and `scrollbar-none`, through GPUI's `scrollbar_width` style, once a check confirms what GPUI draws for each.
+
+Each group leaves `docs/tailwind-unsupported.md` when it's accepted, with tests beside the parser in `tw-core`.
 
 **The macro.** It's shaped like a Vue Router config, and the app names the enum it generates, as `cva!` takes a module name:
 
