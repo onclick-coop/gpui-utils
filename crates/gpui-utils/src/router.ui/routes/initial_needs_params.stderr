@@ -1,0 +1,11 @@
+error[E0533]: expected value, found struct variant `Page::User`
+  --> src/router.ui/routes/initial_needs_params.rs:11:18
+   |
+11 |     router::init(Page::User, cx);
+   |                  ^^^^^^^^^^ not a value
+   |
+help: you might have meant to create a new value of the struct
+   |
+11 -     router::init(Page::User, cx);
+11 +     router::init(Page::User { id: /* value */ };
+   |

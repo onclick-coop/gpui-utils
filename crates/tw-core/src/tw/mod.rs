@@ -34,7 +34,12 @@ use quote::quote;
 pub struct Styles {
     pub base: Vec<TokenStream>,
     pub hover: Vec<TokenStream>,
+    pub focus: Vec<TokenStream>,
     pub focus_visible: Vec<TokenStream>,
+    /// Group names this element takes (`group`, `group/name`), for its children's `group-hover:`.
+    pub groups: Vec<String>,
+    /// Calls that apply while a named ancestor group is hovered (`group-hover:`, `group-hover/name:`).
+    pub group_hover: Vec<(String, Vec<TokenStream>)>,
     /// Calls that apply from a breakpoint's width up (`min`) or below it (`max`).
     pub responsive: Vec<(Bound, f32, Vec<TokenStream>)>,
     /// Transition classes, which describe motion rather than a static style.
@@ -101,6 +106,7 @@ struct Gradient {
 enum State {
     Base,
     Hover,
+    Focus,
     FocusVisible,
 }
 
@@ -159,6 +165,7 @@ pub fn parse(classes: &str) -> Result<Styles, Vec<String>> {
 fn parse_class(class: &str, styles: &mut Styles) -> Option<()> {
     let mut states = vec![State::Base];
     let mut responsive: Option<(Bound, f32)> = None;
+    let mut group_hover: Option<String> = None;
     // `!` marks a class important, before or after it (`!flex`, `flex!`). GPUI has no
     // cascade for it to win, so it parses and has no effect.
     let class = class.strip_suffix('!').or_else(|| class.strip_prefix('!')).unwrap_or(class);
@@ -169,11 +176,21 @@ fn parse_class(class: &str, styles: &mut Styles) -> Option<()> {
     while let Some((prefix, tail)) = split_prefix(rest) {
         // Stacked variants must all hold at once, which GPUI can't express for two states or
         // a state with a breakpoint, so only one variant is accepted per class.
-        if states != [State::Base] || responsive.is_some() {
+        if states != [State::Base] || responsive.is_some() || group_hover.is_some() {
             return None;
         }
         match prefix {
             "hover" => states = vec![State::Hover],
+            "focus" => states = vec![State::Focus],
+            // A named ancestor group's hover, through GPUI's groups: `group-hover:` or `group-hover/name:`.
+            "group-hover" => group_hover = Some("group".to_owned()),
+            _ if prefix.starts_with("group-hover/") => {
+                let name = &prefix["group-hover/".len()..];
+                if name.is_empty() {
+                    return None;
+                }
+                group_hover = Some(name.to_owned());
+            }
             "focus-visible" => states = vec![State::FocusVisible],
             // components' own variant: a keyboard-focused control looks as it does under the pointer.
             "hover-focus" => states = vec![State::Hover, State::FocusVisible],
@@ -205,6 +222,24 @@ fn parse_class(class: &str, styles: &mut Styles) -> Option<()> {
         styles.transitions.push(class.to_owned());
         return Some(());
     }
+    // `group` and `group/name` name this element as a group for its children's `group-hover:`.
+    if rest == "group" || rest.starts_with("group/") {
+        if states != [State::Base] || responsive.is_some() || group_hover.is_some() {
+            return None;
+        }
+        let name = rest.strip_prefix("group/").unwrap_or("group");
+        if name.is_empty() {
+            return None;
+        }
+        styles.groups.push(name.to_owned());
+        return Some(());
+    }
+    // A group's hover takes plain style calls only; its gradient and shadows would need their own merge.
+    if let Some(group) = group_hover {
+        let calls = utility(rest)?;
+        styles.group_hover.push((group, calls));
+        return Some(());
+    }
     if let Some(()) = gradient_stop(rest, &states, &mut styles.gradient) {
         return Some(());
     }
@@ -220,6 +255,7 @@ fn parse_class(class: &str, styles: &mut Styles) -> Option<()> {
         match state {
             State::Base => styles.base.extend(calls.iter().cloned()),
             State::Hover => styles.hover.extend(calls.iter().cloned()),
+            State::Focus => styles.focus.extend(calls.iter().cloned()),
             State::FocusVisible => styles.focus_visible.extend(calls.iter().cloned()),
         }
     }

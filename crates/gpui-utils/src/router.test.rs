@@ -1,88 +1,111 @@
-//! The router's records, history, and resolved routes, after Vue Router's own behavior.
+//! The router's history, redirects and resolved routes, after Vue Router's own behavior,
+//! and the route configs `routes!` rejects.
 
 use gpui::{Context, IntoElement, Render, TestAppContext, Window, div};
-use gpui_utils::router::{self, NoMatch, RouteLocation, RouteRecord};
+use gpui_utils::router::{self, CurrentRoute, Routes};
+use gpui_utils::routes;
 use std::cell::Cell;
 use std::rc::Rc;
 
-fn routes() -> Vec<RouteRecord> {
-    vec![
-        RouteRecord::new("home").title("Showcase"),
-        RouteRecord::new("switch")
-            .title("Switch")
-            .redirect("switch-variants")
-            .children(vec![RouteRecord::new("switch-variants"), RouteRecord::new("switch-behavior").title("Behavior")]),
-        RouteRecord::new("button").title("Button"),
-        RouteRecord::new("user").title("User"),
-        RouteRecord::new("loop-a").redirect("loop-b"),
-        RouteRecord::new("loop-b").redirect("loop-a"),
-    ]
+routes! {
+    enum Page {
+        home: { title: "Showcase" },
+        switch: { title: "Switch", redirect: switch_variants, children: {
+            switch_variants: {},
+            switch_behavior: { title: "Behavior" },
+        }},
+        button: { title: "Button" },
+        user: { title: "User", params: { id } },
+    }
+}
+
+fn name(cx: &gpui::App) -> &'static str {
+    router::current::<Page>(cx).route.name()
+}
+
+#[test]
+fn the_enum_knows_its_routes() {
+    assert_eq!(Page::SwitchVariants.name(), "switch_variants");
+    assert_eq!(Page::Switch.title(), Some("Switch"));
+    assert_eq!(Page::SwitchVariants.title(), None);
+    assert_eq!(Page::SwitchBehavior.parent(), Some(Page::Switch));
+    assert_eq!(Page::Home.parent(), None);
+    assert_eq!(Page::Switch.redirect(), Some(Page::SwitchVariants));
+    assert_eq!(Page::User { id: "7".into() }.name(), "user");
+    assert_eq!(<Page as Routes>::name(&Page::Button), "button");
 }
 
 #[gpui::test]
 fn push_back_forward_and_replace(cx: &mut TestAppContext) {
     cx.update(|cx| {
-        router::init(routes(), "home", cx).unwrap();
-        router::push("button", cx).unwrap();
-        router::push("user", cx).unwrap();
-        assert_eq!(router::current(cx).name, "user");
+        router::init(Page::Home, cx);
+        router::push(Page::Button, cx);
+        router::push(Page::User { id: "7".into() }, cx);
+        assert_eq!(name(cx), "user");
         router::back(cx);
-        assert_eq!(router::current(cx).name, "button");
+        assert_eq!(name(cx), "button");
         router::forward(cx);
-        assert_eq!(router::current(cx).name, "user");
+        assert_eq!(name(cx), "user");
         router::back(cx);
-        router::push("home", cx).unwrap();
+        router::push(Page::Home, cx);
         router::forward(cx);
-        assert_eq!(router::current(cx).name, "home", "a push drops the forward entries");
-        router::replace("user", cx).unwrap();
+        assert_eq!(name(cx), "home", "a push drops the forward entries");
+        router::replace(Page::User { id: "7".into() }, cx);
         router::back(cx);
-        assert_eq!(router::current(cx).name, "button", "replace doesn't add an entry");
+        assert_eq!(name(cx), "button", "replace doesn't add an entry");
         router::back(cx);
         router::back(cx);
-        assert_eq!(router::current(cx).name, "home", "back stops at the first entry");
-        assert!(!router::router(cx).read(cx).can_go_back());
+        assert_eq!(name(cx), "home", "back stops at the first entry");
+        assert!(!router::router::<Page>(cx).read(cx).can_go_back());
+        router::go(2, cx);
+        assert_eq!(name(cx), "user", "go moves several entries");
+        router::go(5, cx);
+        assert_eq!(name(cx), "user", "go past the end changes nothing");
     });
 }
 
 #[gpui::test]
 fn redirects_children_matched_and_titles(cx: &mut TestAppContext) {
     cx.update(|cx| {
-        router::init(routes(), "home", cx).unwrap();
-        router::push("switch", cx).unwrap();
-        let route = router::current(cx);
-        assert_eq!(route.name, "switch-variants", "a redirect lands on its target");
-        assert_eq!(route.matched, ["switch", "switch-variants"]);
-        assert!(route.is_active("switch") && route.is_exact_active("switch-variants"));
-        assert!(!route.is_exact_active("switch"));
-        assert_eq!(route.title.as_deref(), Some("Switch"), "the nearest title along matched");
-        router::push("switch-behavior", cx).unwrap();
-        assert_eq!(router::current(cx).title.as_deref(), Some("Behavior"));
+        router::init(Page::Home, cx);
+        router::push(Page::Switch, cx);
+        let route: CurrentRoute<Page> = router::current(cx);
+        assert_eq!(route.route, Page::SwitchVariants, "a redirect lands on its target");
+        assert_eq!(route.matched, [Page::Switch, Page::SwitchVariants]);
+        assert!(route.is_active(Page::Switch) && route.is_exact_active(Page::SwitchVariants));
+        assert!(!route.is_exact_active(Page::Switch));
+        assert_eq!(route.title, Some("Switch"), "the nearest title along matched");
+        router::push(Page::SwitchBehavior, cx);
+        assert_eq!(router::current::<Page>(cx).title, Some("Behavior"));
+    });
+    cx.update(|cx| {
+        router::init(Page::Switch, cx);
+        assert_eq!(router::current::<Page>(cx).route, Page::SwitchVariants, "the initial route redirects too");
     });
 }
 
 #[gpui::test]
-fn params_unknown_names_and_redirect_loops(cx: &mut TestAppContext) {
+fn params(cx: &mut TestAppContext) {
     cx.update(|cx| {
-        router::init(routes(), "home", cx).unwrap();
-        router::push(RouteLocation::new("user").param("id", "7"), cx).unwrap();
-        assert_eq!(router::current(cx).params.get("id").map(|v| v.as_ref()), Some("7"));
-        router::push(RouteLocation::new("user").param("id", "8"), cx).unwrap();
-        assert_eq!(router::current(cx).params.get("id").map(|v| v.as_ref()), Some("8"), "other params are another place");
-        assert_eq!(router::push("nowhere", cx), Err(NoMatch("nowhere".into())));
-        assert_eq!(router::current(cx).params.get("id").map(|v| v.as_ref()), Some("8"), "a failed push stays put");
-        assert!(router::push("loop-a", cx).is_err(), "a redirect loop is no match");
-        assert!(router::router(cx).read(cx).has_route("button"));
+        router::init(Page::Home, cx);
+        router::push(Page::User { id: "7".into() }, cx);
+        assert_eq!(router::current::<Page>(cx).route, Page::User { id: "7".into() });
+        router::push(Page::User { id: "8".into() }, cx);
+        assert_eq!(router::current::<Page>(cx).route, Page::User { id: "8".into() }, "other params are another place");
+        router::back(cx);
+        assert_eq!(router::current::<Page>(cx).route, Page::User { id: "7".into() });
+        let route = router::current::<Page>(cx);
+        assert!(route.is_exact_active(Page::User { id: "other".into() }), "active ignores params");
     });
-    assert!(cx.update(|cx| router::init(routes(), "nowhere", cx)).is_err());
 }
 
-struct Page {
+struct View {
     renders: Rc<Cell<u32>>,
 }
 
-impl Render for Page {
+impl Render for View {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let _ = router::current(cx);
+        let _ = router::current::<Page>(cx);
         self.renders.set(self.renders.get() + 1);
         div()
     }
@@ -90,19 +113,26 @@ impl Render for Page {
 
 #[gpui::test]
 fn an_observing_view_renders_each_navigation(cx: &mut TestAppContext) {
-    cx.update(|cx| router::init(routes(), "home", cx).unwrap());
+    cx.update(|cx| router::init(Page::Home, cx));
     let renders = Rc::new(Cell::new(0));
     let counter = renders.clone();
     let (_view, cx) = cx.add_window_view(move |_, cx| {
-        cx.observe(&router::router(cx), |_, _, cx| cx.notify()).detach();
-        Page { renders: counter }
+        cx.observe(&router::router::<Page>(cx), |_, _, cx| cx.notify()).detach();
+        View { renders: counter }
     });
     cx.run_until_parked();
     let before = renders.get();
-    cx.update(|_, cx| router::push("button", cx).unwrap());
+    cx.update(|_, cx| router::push(Page::Button, cx));
     cx.run_until_parked();
     assert_eq!(renders.get(), before + 1);
-    cx.update(|_, cx| router::push("button", cx).unwrap());
+    cx.update(|_, cx| router::push(Page::Button, cx));
     cx.run_until_parked();
     assert_eq!(renders.get(), before + 1, "going where the app already is changes nothing");
+}
+
+/// Each config `routes!` rejects, and each navigation the types reject, fails to compile.
+#[test]
+fn bad_routes_fail_to_compile() {
+    crate::test_support::set_theme();
+    trybuild::TestCases::new().compile_fail("src/router.ui/routes/*.rs");
 }

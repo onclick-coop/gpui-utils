@@ -280,6 +280,7 @@ pub(crate) fn finish_shadows(styles: &mut Styles) {
         match state {
             State::Base => styles.base.push(call),
             State::Hover => styles.hover.push(call),
+            State::Focus => styles.focus.push(call),
             State::FocusVisible => styles.focus_visible.push(call),
         }
     }

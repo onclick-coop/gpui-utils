@@ -1,0 +1,5 @@
+error: routes!: `user` takes params, so it can't have children; a child's parent is a route with no params to fill in
+ --> src/router.ui/routes/params_with_children.rs:6:9
+  |
+6 |         user: { params: { id }, children: { profile: {} } },
+  |         ^^^^

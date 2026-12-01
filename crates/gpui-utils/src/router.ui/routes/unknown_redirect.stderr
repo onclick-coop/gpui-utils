@@ -1,0 +1,5 @@
+error: routes!: `home` redirects to `dashboard`, which isn't a route
+ --> src/router.ui/routes/unknown_redirect.rs:6:27
+  |
+6 |         home: { redirect: dashboard },
+  |                           ^^^^^^^^^

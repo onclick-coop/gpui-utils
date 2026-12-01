@@ -190,3 +190,85 @@ mod css_function {
         assert!(base("sm:[--color:theme(colors.red[500])]", true).is_none());
     }
 }
+
+/// The classes 0.2.0 adds: `aspect-*`, `focus:`, `group` with `group-hover:`, and the
+/// `scrollbar-*` widths.
+mod added_in_0_2 {
+    use crate::tw::{self, parts_tokens, tokens};
+
+    fn theme() -> tokens::Theme {
+        serde_json::from_value(serde_json::json!({
+            "spacing": 4.0,
+            "colors": { "red-500": [0.937, 0.267, 0.267, 1.0] }
+        }))
+        .unwrap()
+    }
+
+    fn parse(class: &str) -> Option<tw::Styles> {
+        tokens::with_theme(theme(), std::path::PathBuf::new(), || tw::parse(class).ok())
+    }
+
+    fn flat(calls: &[proc_macro2::TokenStream]) -> String {
+        calls.iter().map(|c| c.to_string().replace(' ', "")).collect()
+    }
+
+    #[test]
+    fn aspect_ratios() {
+        for (class, call) in [
+            ("aspect-square", ".aspect_ratio(1f32)"),
+            ("aspect-video", ".aspect_ratio(1.7777778f32)"),
+            ("aspect-4/3", ".aspect_ratio(1.3333334f32)"),
+            ("aspect-[4/3]", ".aspect_ratio(1.3333334f32)"),
+            ("aspect-[1.5]", ".aspect_ratio(1.5f32)"),
+            ("aspect-auto", ".tw_aspect_auto()"),
+        ] {
+            let styles = parse(class).unwrap_or_else(|| panic!("{class} parses"));
+            assert_eq!(flat(&styles.base), call, "{class}");
+        }
+        for class in ["aspect-0/1", "aspect-1.5/1", "aspect-1.5", "aspect-[x]", "aspect-"] {
+            assert!(parse(class).is_none(), "{class} is rejected");
+        }
+    }
+
+    #[test]
+    fn focus_variant() {
+        let styles = parse("focus:bg-red-500 focus:ring-2").expect("focus: parses");
+        assert!(styles.base.is_empty() && styles.hover.is_empty() && styles.focus_visible.is_empty());
+        assert!(flat(&styles.focus).contains(".bg("), "{}", flat(&styles.focus));
+        assert!(flat(&styles.focus).contains("tw_shadows"), "a focused ring joins the focus styles");
+        assert!(parse("focus:from-red-500").is_none(), "a gradient stop has no focus state");
+        assert!(parse("focus:hover:flex").is_none(), "stacked variants stay unsupported");
+    }
+
+    #[test]
+    fn groups_and_group_hover() {
+        let styles = parse("group group-hover:bg-red-500").expect("group and group-hover: parse");
+        assert_eq!(styles.groups, ["group"]);
+        assert_eq!(styles.group_hover.len(), 1);
+        assert_eq!(styles.group_hover[0].0, "group");
+        assert!(flat(&styles.group_hover[0].1).contains(".bg("));
+        let named = parse("group/card group-hover/card:flex").expect("named groups parse");
+        assert_eq!(named.groups, ["card"]);
+        assert_eq!(named.group_hover[0].0, "card");
+        for class in ["group/", "group-hover/:flex", "hover:group", "group-hover:hover:flex", "group-hover:from-red-500", "group-focus:flex", "peer-hover:flex"] {
+            assert!(parse(class).is_none(), "{class} is rejected");
+        }
+    }
+
+    #[test]
+    fn groups_need_an_element() {
+        let styles = parse("group-hover:flex").unwrap();
+        assert!(parts_tokens(&styles).to_string().contains("compile_error"), "cva! and tw_class! reject group-hover:");
+        let plain = parse("flex focus:flex").unwrap();
+        assert!(!parts_tokens(&plain).to_string().contains("compile_error"));
+    }
+
+    #[test]
+    fn scrollbar_widths() {
+        for (class, width) in [("scrollbar-none", "px(0.)"), ("scrollbar-thin", "px(11.)"), ("scrollbar-auto", "px(15.)")] {
+            let styles = parse(class).unwrap_or_else(|| panic!("{class} parses"));
+            assert!(flat(&styles.base).contains(&format!(".scrollbar_width(::gpui_utils::gpui::{width})")), "{class}: {}", flat(&styles.base));
+        }
+        assert!(parse("scrollbar-gutter-stable").is_none(), "GPUI has no gutter to style");
+    }
+}

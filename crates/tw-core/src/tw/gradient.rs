@@ -5,6 +5,10 @@ use super::*;
 
 /// `bg-linear-to-*`, `from-*`, and `to-*`, which together make one gradient background.
 pub(crate) fn gradient_stop(class: &str, states: &[State], gradient: &mut Gradient) -> Option<()> {
+    // A gradient has one hovered pair of stops, shared by hover and focus-visible; plain focus has none.
+    if states.contains(&State::Focus) {
+        return None;
+    }
     // `/srgb` and `/oklab` choose the interpolation space; Oklab is Tailwind's default.
     let (class, space) = match class.rsplit_once('/') {
         Some((base, space @ ("srgb" | "oklab"))) if class.contains("bg-linear-") => (base, Some(space)),

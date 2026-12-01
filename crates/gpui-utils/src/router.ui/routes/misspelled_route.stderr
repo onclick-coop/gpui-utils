@@ -1,0 +1,14 @@
+error[E0599]: no variant, associated function, or constant named `Setings` found for enum `Page` in the current scope
+  --> src/router.ui/routes/misspelled_route.rs:13:24
+   |
+ 4 | / routes! {
+ 5 | |     enum Page {
+   | |_____________- variant, associated function, or constant `Setings` not found for this enum
+...
+13 |       router::push(Page::Setings, cx);
+   |                          ^^^^^^^ variant, associated function, or constant not found in `Page`
+   |
+help: there is a variant with a similar name
+   |
+13 |     router::push(Page::Settings, cx);
+   |                           +

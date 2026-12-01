@@ -4,6 +4,7 @@
 
 mod cva_expand;
 mod props;
+mod routes_expand;
 mod tsx;
 mod tw_expand;
 
@@ -154,3 +155,11 @@ pub fn cva(input: TokenStream) -> TokenStream {
     let input = parse_macro_input!(input as tw_core::cva::CvaInput);
     cva_expand::expand(input).unwrap_or_else(|error| error.to_compile_error()).into()
 }
+
+/// A Vue Router-shaped config as a typed enum of routes; see `gpui_utils::router`.
+#[proc_macro]
+pub fn routes(input: TokenStream) -> TokenStream {
+    let input = parse_macro_input!(input as tw_core::routes::RoutesInput);
+    routes_expand::expand(input).unwrap_or_else(|error| error.to_compile_error()).into()
+}
+

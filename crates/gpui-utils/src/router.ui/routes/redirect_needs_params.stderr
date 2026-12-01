@@ -1,0 +1,5 @@
+error: routes!: `home` redirects to `user`, which needs params a redirect can't supply
+ --> src/router.ui/routes/redirect_needs_params.rs:6:27
+  |
+6 |         home: { redirect: user },
+  |                           ^^^^

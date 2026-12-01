@@ -209,7 +209,7 @@ fn tailwind_apply(input: &CvaInput) -> TokenStream {
         pub fn parts(class: &str) -> ::gpui_utils::tw::TwParts {
             match class {
                 #(#arms)*
-                _ => ::gpui_utils::tw::TwParts { base: |s| s, hover: None, focus_visible: None, responsive: |s| s },
+                _ => ::gpui_utils::tw::TwParts { base: |s| s, hover: None, focus: None, focus_visible: None, responsive: |s| s },
             }
         }
 

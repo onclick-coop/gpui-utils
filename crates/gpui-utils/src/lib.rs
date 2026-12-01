@@ -5,7 +5,7 @@
 extern crate self as gpui_utils;
 
 pub use gpui;
-pub use gpui_utils_macros::{Props, cva, tsx, tw, tw_class, tw_color};
+pub use gpui_utils_macros::{Props, cva, routes, tsx, tw, tw_class, tw_color};
 
 pub mod cva;
 pub mod props;

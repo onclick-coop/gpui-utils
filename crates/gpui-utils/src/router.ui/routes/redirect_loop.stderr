@@ -1,0 +1,5 @@
+error: routes!: the redirects loop: a -> b -> c -> a
+ --> src/router.ui/routes/redirect_loop.rs:6:9
+  |
+6 |         a: { redirect: b },
+  |         ^

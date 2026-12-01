@@ -42,6 +42,12 @@ fn shadow_slot<S: Styled>(styled: &mut S, slot: usize) -> &mut BoxShadow {
 
 /// Styles for utilities that GPUI has no method for.
 pub trait TwExt: Styled + Sized {
+    /// `aspect-auto`: no aspect ratio, so the element sizes from its content and constraints.
+    fn tw_aspect_auto(mut self) -> Self {
+        self.style().aspect_ratio = None;
+        self
+    }
+
     /// `drama-N`: a halo with no offset, blurred over N spacing steps.
     fn drama_spread(mut self, blur: f32) -> Self {
         shadow_slot(&mut self, DRAMA).blur_radius = px(blur);
@@ -204,17 +210,16 @@ impl std::fmt::Debug for TwClass {
 }
 
 /// One class string's styles, split by when they apply, as `cva!`'s `#[tailwind]` mode
-/// compiles them: base styles, hover styles, focus-visible styles, and breakpoint styles.
+/// compiles them: base styles, hover, focus and focus-visible styles, and breakpoint styles.
 #[derive(Clone, Copy)]
 pub struct TwParts {
     pub base: fn(gpui::StyleRefinement) -> gpui::StyleRefinement,
     pub hover: Option<fn(gpui::StyleRefinement) -> gpui::StyleRefinement>,
+    pub focus: Option<fn(gpui::StyleRefinement) -> gpui::StyleRefinement>,
     pub focus_visible: Option<fn(gpui::StyleRefinement) -> gpui::StyleRefinement>,
     pub responsive: fn(gpui::StyleRefinement) -> gpui::StyleRefinement,
 }
 
-/// Applies several class strings' parts to an element in order, so later classes win,
-/// merging their hover and focus-visible styles into the single call GPUI allows each.
 /// Clears a base outline ring that has no width, which GPUI would otherwise paint as a fill
 /// under the element, and returns its color for the states that give it a width.
 fn settle_outline(base: &mut gpui::StyleRefinement) -> Option<Hsla> {
@@ -226,15 +231,21 @@ fn settle_outline(base: &mut gpui::StyleRefinement) -> Option<Hsla> {
     color
 }
 
+/// Applies several class strings' parts to an element in order, so later classes win,
+/// merging their hover, focus and focus-visible styles into the single call GPUI allows each.
 pub fn apply_parts<E: gpui::InteractiveElement + Styled>(mut element: E, parts: impl IntoIterator<Item = TwParts>) -> E {
     use gpui::Refineable as _;
     let mut base = gpui::StyleRefinement::default();
     let mut hover: Option<gpui::StyleRefinement> = None;
+    let mut focus: Option<gpui::StyleRefinement> = None;
     let mut focus_visible: Option<gpui::StyleRefinement> = None;
     for part in parts {
         base = (part.responsive)((part.base)(base));
         if let Some(f) = part.hover {
             hover = Some(f(hover.unwrap_or_default()));
+        }
+        if let Some(f) = part.focus {
+            focus = Some(f(focus.unwrap_or_default()));
         }
         if let Some(f) = part.focus_visible {
             focus_visible = Some(f(focus_visible.unwrap_or_default()));
@@ -244,7 +255,7 @@ pub fn apply_parts<E: gpui::InteractiveElement + Styled>(mut element: E, parts: 
     // no width (`outline-primary`), which in CSS draws nothing, and its width from a state
     // (`focus-visible:outline-2`), which then draws in that color.
     let color = settle_outline(&mut base);
-    for state in [hover.as_mut(), focus_visible.as_mut()].into_iter().flatten() {
+    for state in [hover.as_mut(), focus.as_mut(), focus_visible.as_mut()].into_iter().flatten() {
         if let Some(ring) = state.box_shadow.as_mut().and_then(|shadows| shadows.get_mut(OUTLINE))
             && ring.spread_radius > px(0.)
             && ring.color.a == 0.
@@ -256,6 +267,9 @@ pub fn apply_parts<E: gpui::InteractiveElement + Styled>(mut element: E, parts: 
     element.style().refine(&base);
     if let Some(hover) = hover {
         element = element.hover(move |s| s.refined(hover));
+    }
+    if let Some(focus) = focus {
+        element = element.focus(move |s| s.refined(focus));
     }
     if let Some(focus_visible) = focus_visible {
         element = element.focus_visible(move |s| s.refined(focus_visible));

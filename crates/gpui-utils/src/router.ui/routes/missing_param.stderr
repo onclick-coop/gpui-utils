@@ -1,0 +1,5 @@
+error[E0063]: missing field `tab` in initializer of `Page`
+  --> src/router.ui/routes/missing_param.rs:13:18
+   |
+13 |     router::push(Page::User { id: "7".into() }, cx);
+   |                  ^^^^^^^^^^ missing `tab`

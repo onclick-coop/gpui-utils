@@ -4,6 +4,8 @@
 //!
 //! - [`tw`]: a Tailwind class string into GPUI style calls, with the theme in [`tw::tokens`].
 //! - [`cva`]: a class-variance-authority config, parsed and checked.
+//! - [`routes`]: a `routes!` config, parsed and checked.
 
 pub mod cva;
+pub mod routes;
 pub mod tw;

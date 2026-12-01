@@ -1,0 +1,11 @@
+error[E0559]: variant `Page::User` has no field named `idd`
+  --> src/router.ui/routes/misspelled_param.rs:13:31
+   |
+13 |     router::push(Page::User { idd: "7".into() }, cx);
+   |                               ^^^ unknown field
+   |
+help: a field with a similar name exists
+   |
+13 -     router::push(Page::User { idd: "7".into() }, cx);
+13 +     router::push(Page::User { id: "7".into() }, cx);
+   |

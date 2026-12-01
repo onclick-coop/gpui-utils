@@ -106,6 +106,17 @@ pub(crate) fn utility(class: &str) -> Option<Vec<TokenStream>> {
     if let Some(calls) = layout_utility(class) {
         return Some(calls);
     }
+    if let Some(ratio) = class.strip_prefix("aspect-") {
+        return aspect(ratio);
+    }
+    // GPUI reserves this width for a scroll container's scrollbar in layout and draws nothing in it;
+    // `thin` and `auto` take Chromium's widths on Linux.
+    match class {
+        "scrollbar-none" => return one(quote!(.scrollbar_width(::gpui_utils::gpui::px(0.)))),
+        "scrollbar-thin" => return one(quote!(.scrollbar_width(::gpui_utils::gpui::px(11.)))),
+        "scrollbar-auto" => return one(quote!(.scrollbar_width(::gpui_utils::gpui::px(15.)))),
+        _ => {}
+    }
     // Keywords with no value.
     match class {
         "flex" => return one(quote!(.flex())),
@@ -500,3 +511,31 @@ pub(crate) fn utility(class: &str) -> Option<Vec<TokenStream>> {
     }
     None
 }
+
+/// `aspect-square`, `aspect-video`, `aspect-auto`, `aspect-4/3` and `aspect-[4/3]`, through GPUI's `aspect_ratio`.
+pub(crate) fn aspect(value: &str) -> Option<Vec<TokenStream>> {
+    let ratio = match value {
+        "square" => 1.,
+        "video" => 16. / 9.,
+        "auto" => return Some(vec![quote!(.tw_aspect_auto())]),
+        _ => {
+            let inner = value.strip_prefix('[').and_then(|v| v.strip_suffix(']'));
+            let text = inner.unwrap_or(value);
+            let (width, height) = match text.split_once('/') {
+                Some((w, h)) => (w.trim().parse::<f32>().ok()?, h.trim().parse::<f32>().ok()?),
+                // A bare number is allowed only inside brackets, as `aspect-[1.5]`.
+                None if inner.is_some() => (text.trim().parse::<f32>().ok()?, 1.),
+                None => return None,
+            };
+            if inner.is_none() && (width.fract() != 0. || height.fract() != 0.) {
+                return None;
+            }
+            if width <= 0. || height <= 0. {
+                return None;
+            }
+            width / height
+        }
+    };
+    Some(vec![quote!(.aspect_ratio(#ratio))])
+}
+

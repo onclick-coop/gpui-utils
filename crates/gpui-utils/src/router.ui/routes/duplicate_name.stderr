@@ -1,0 +1,11 @@
+error: routes!: `home` is defined twice
+ --> src/router.ui/routes/duplicate_name.rs:7:33
+  |
+7 |         settings: { children: { home: {} } },
+  |                                 ^^^^
+
+error: first defined here
+ --> src/router.ui/routes/duplicate_name.rs:6:9
+  |
+6 |         home: {},
+  |         ^^^^
