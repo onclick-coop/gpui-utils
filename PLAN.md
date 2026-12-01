@@ -122,7 +122,7 @@ gpui-utils/
 
   scripts/                        Node and TypeScript (decision 1); the scripts in decisions 4-7 and 12-13 come next
     ci/
-      create-release.sh           tags release-<run number>, with the commits since the last release-* tag as notes, as the *-utils repos do
+      create-release.sh           tags release-<run number>, with the commits since the last release-* tag as notes, as the *-utils repos do; tags v<version> too when the version is new
     package.json                  upstream packages, pinned exactly (decision 11): tailwindcss 4.3.3 so far
     package-lock.json
 
@@ -157,7 +157,7 @@ gpui-utils/
 
 **gpui-pre.** 0.1.0 stays on `gpui-pre = "=0.3.12"`, though 0.3.15 is out: components-gpui and its `gpui-pre-platform` pin the same exact version, and an exact pin means every crate in an app must agree, so moving it is a change made in step with them.
 
-**Steps.** The repo starts with one initial commit of the whole tree. A release needs `cargo fmt --check`, `cargo clippy --workspace --all-targets` and `cargo doc --no-deps` clean, a README (what it is, one example per macro, decision 15's stance, a link to this file), and full Cargo metadata (`description`, `repository`, `readme`, `keywords`, `categories`). Path dependencies also carry a version, so the crates can publish to crates.io later, in dependency order: `tw-core`, then `gpui-utils-macros`, then `gpui-utils`. Every push to `main` that passes the checks cuts a GitHub release tagged `release-<run number>`, as the `*-utils` repos do. The crate version in `Cargo.toml` changes only when the API does.
+**Steps.** The repo starts with one initial commit of the whole tree. A release needs `cargo fmt --check`, `cargo clippy --workspace --all-targets` and `cargo doc --no-deps` clean, a README (what it is, one example per macro, decision 15's stance, a link to this file), and full Cargo metadata (`description`, `repository`, `readme`, `keywords`, `categories`). Path dependencies also carry a version, so the crates can publish to crates.io later, in dependency order: `tw-core`, then `gpui-utils-macros`, then `gpui-utils`. Releases and versions are two systems (decision 18).
 
 ## Release 0.2.0
 
@@ -190,7 +190,7 @@ if route.is_active(Page::PlaygroundSwitch) { /* within the Switch section */ }
 - **The current route:** the old `Route` struct becomes `CurrentRoute<Page>`, holding the route (with its params), `matched` outermost first, and the nearest title. `is_active` and `is_exact_active` take a `Page`, and compare the variant without its params.
 - **Where it lives:** the parser and checks go in `tw-core`, beside cva's (decision 10). The expansion goes in `gpui-utils-macros/src/routes_expand.rs`, and the runtime in `gpui-utils/src/router.rs`. Tests sit beside each, with trybuild cases for every rejected config in `src/router.ui/`.
 
-**Steps.** These are the same as 0.1.0's: fmt, clippy and doc clean, every test passing, and the README's routing section rewritten around `routes!`. Then the version goes to 0.2.0 in all three crates; the push cuts its `release-<run number>`. It's still GitHub only, with no crates.io publish.
+**Steps.** These are the same as 0.1.0's: fmt, clippy and doc clean, every test passing, and the README's routing section rewritten around `routes!`. Then the version goes to 0.2.0 in all three crates; the push cuts its `release-<run number>` and tags `v0.2.0`. It's still GitHub only, with no crates.io publish.
 
 ## Decision log
 
@@ -223,4 +223,8 @@ All decided 2026-11-30, agreed by three independent reviews.
     - Tailwind's composition variables without a fallback (`--tw-shadow`, `--tw-ring-shadow`, `--tw-gradient-*`, `--tw-mask-*`) need the cascade and `@property` defaults. Classes whose CSS uses them aren't compared by style; they're still checked for acceptance by the class diff, and listed as one exception group per variable family.
 16. **Macros only where they earn it.** A macro is used only when it checks something at compile time that plain Rust can't, or generates the types that do the checking. `tw!`, `tw_class!` and `tw_color!` parse class strings; `tsx!` parses markup; `cva!` generates the variant enums and `Props`; `#[derive(Props)]` generates the typed builder. Each turns a mistake that would show at run time into a compile error. The router follows the same rule: a `routes!` macro, shaped like a Vue Router config (`name: { title: ..., redirect: ..., children: { ... } }`), generates an enum the app names from the route names, so `push(Page::PlaygroundSwitch)` is checked, and checks the tree as it compiles (duplicate names, a redirect to a route that doesn't exist, a redirect loop, a param a route doesn't declare). It replaces `RouteRecord` and string names in 0.2.0. The README says why each macro exists.
 17. **Only what the README documents.** gpui-utils contains only what its README documents: the helpers and the runtime support their macros expand to. Finished UI widgets belong in the app or component library that uses them. `scrollbar.rs`, `smooth_scroll.rs` and `text_input.rs` were widgets added for components-gpui, so they moved there.
+18. **Releases and versions.** These are two systems.
+    - **Releases:** a release says a commit passed every check. Each push to `main` that changes more than docs runs the checks and cuts a GitHub release tagged `release-<run number>`, as the `*-utils` repos do. A push is a release, so work is committed locally and pushed only when it's ready to go out.
+    - **Versions:** a version says what the API is. The `Cargo.toml` version changes by hand, following semver, only when the API does; before 1.0, a minor bump such as 0.2.0 is a breaking change. The first release carrying a new version is also tagged `v<version>`.
+    - **Installing:** users pin a version tag, as the README's install line does (`tag = "v0.1.0"`).
 

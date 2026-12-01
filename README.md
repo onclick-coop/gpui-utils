@@ -17,7 +17,7 @@ gpui-utils makes it practical to port an existing web codebase to GPUI. A React 
 - its component markup;
 - its query keys and route names.
 
-A port then reads like its `.tsx` or `.vue` original, and can be checked against it line by line. Writing every view from scratch in GPUI's builder API isn't needed.
+A port then reads like its `.tsx` or `.vue` original, and can be checked against it. Writing every view from scratch in GPUI's builder API isn't needed.
 
 It also makes a UI easier to read and audit. A class string, a variant config or a block of markup says what a view looks like in one place. The same view written with GPUI's builder chain spreads it across many method calls. GPUI's builder API is fine for small projects; these helpers pay off as a codebase grows and more people need to read it.
 
@@ -31,7 +31,7 @@ gpui-utils is built and tested against `gpui-pre` 0.3.12. It runs on desktop, an
 
 ```toml
 [dependencies]
-gpui-utils = { git = "https://github.com/onclick-coop/gpui-utils", tag = "release-3" }
+gpui-utils = { git = "https://github.com/onclick-coop/gpui-utils", tag = "v0.1.0" }
 ```
 
 ## Styling, inspired by Tailwind CSS
@@ -48,7 +48,7 @@ Values come from your crate's `tw.theme.json`, so class names and sizes are your
 
 ### Tailwind as the abstraction, not CSS
 
-Tailwind is here because it's a good vocabulary for styling. Its class names are small, composable, and widely known, and they already describe most UI in plain words: `flex`, `gap-3`, `rounded-lg`, `hover:bg-zinc-800`. A team that knows Tailwind can style GPUI without learning a new API, and a web codebase brings most of its styling along as written.
+Tailwind is here because it's a good vocabulary for styling. Its class names are small, composable, and widely known, and they already describe most UI in plain words: `flex`, `gap-3`, `rounded-lg`, `hover:bg-zinc-800`. A port keeps the original's class strings as written, so its styling can be audited for parity with the web version.
 
 So `tw!` adopts Tailwind's naming and leaves the browser behind. There's no stylesheet, cascade or selector engine. Each class compiles straight to GPUI style calls, with values from your theme, before your app runs. That keeps styling fast, typed, and predictable, and it sets the boundary for what's supported: a class is in when it maps cleanly onto something GPUI can draw.
 
