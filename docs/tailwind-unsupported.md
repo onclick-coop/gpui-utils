@@ -3,7 +3,7 @@
 Every class Tailwind 4.3.3's own tests accept that `tw!` rejects is in one of these groups, named after the Tailwind test it comes from, with the reason. The lists were generated from Tailwind's tests by the old recorder. They're kept by hand until `tailwind_classes_match` (decision 4 in PLAN.md) checks them again against Tailwind's own class list, where a rejected class missing from here fails the check. Edit the reasons freely; a group's class list should change only when support does.
 
 A rejection here isn't permanent. `tw!` takes Tailwind's class names for GPUI and isn't a CSS engine (decision 15), so each entry is one of two kinds:
-- **Not yet implemented:** GPUI can draw it, and `tw!` just doesn't map it yet. Each is a task.
+- **Planned:** GPUI can draw it, and `tw!` just doesn't map it yet. Each is a task.
 - **No GPUI equivalent:** GPUI has no counterpart today. Support could follow if GPUI gains the feature, or if a simple compile-time mapping turns up. CSS functions inside classes, such as `var()`, `calc()` and color functions, are planned to get one home in the parser, admitted one at a time when each resolves simply at compile time.
 
 ## Class patterns with no GPUI equivalent
@@ -47,251 +47,552 @@ A class matching one of these regular expressions is excused on its own, whateve
 - pattern `^-?bg-linear-.*/(oklch|hsl|longer|shorter|increasing|decreasing|\[in_)`: gradient interpolation in a hue space; GPUI interpolates in sRGB or Oklab only
 - pattern `^(justify-items|justify-self|place-items|place-self)-`: GPUI's layout has no `justify-items` or `justify-self`
 
-## Not yet implemented
+## Planned
 
-GPUI can draw these; `tw!` doesn't map them yet. Each is a task: implement it, and its group leaves this list when every class in it is accepted.
+GPUI can draw these, or `tw!` can check them when the frame draws as it does breakpoints; `tw!` doesn't map them yet. Each is a task, and leaves this list when its classes are accepted. Each gives how it would be supported, then sample classes.
 
+- `active`: GPUI elements have an `.active(...)` style, as they have the `hover` and `focus-visible` styles `tw!` uses. `peer-active:` stays unsupported
+  - Classes: `active:flex`, `group-active:flex`, `peer-active:flex`
+- `aspect-ratio`: GPUI's style has an `aspect_ratio` field
+  - Classes: `aspect-video`, `aspect-[10/9]`, `aspect-4/3`
+- `dark`: checked against the window's appearance, which GPUI reports, when the frame draws
+  - Classes: `dark:flex`
+- `decoration`: GPUI's underline style has a color and a thickness
+  - Classes: `decoration-red-500`, `decoration-red-500/50`, `decoration-red-500/[0.5]`
+- `focus`: GPUI elements have a `.focus(...)` style. `group-focus:` and `peer-focus:` stay unsupported
+  - Classes: `focus:flex`, `group-focus:flex`, `peer-focus:flex`
+- `font-features`: GPUI's text style takes OpenType font features
+  - Classes: `font-features-["smcp"]`, `font-features-["c2sc","smcp"]`, `font-features-(--my-features)`
+- `font-variant-numeric`: each is an OpenType feature (`tnum`, `ordn`, `zero`, and the rest), set through the text style's font features
+  - Classes: `normal-nums`, `ordinal`, `slashed-zero`
+- `group-*`: GPUI has named groups (`.group(name)`, `group_hover`, `group_active`), with a `group` class on the parent as in Tailwind. Other group variants stay unsupported
+  - Classes: `group-hover:flex`, `group-focus:flex`, `group-hocus:flex`
+- `hover`: `group-hover:` through GPUI's named groups, as `group-*`. `peer-hover:` stays unsupported
+  - Classes: `group-hover:flex`, `peer-hover:flex`
+- `landscape`: checked against the window's width and height when the frame draws, as breakpoints are
+  - Classes: `landscape:flex`
+- `min-*`: checked against the window width when the frame draws, as the named breakpoints are
+  - Classes: `min-lg:flex`, `min-sm:flex`, `min-md:flex`
+- `motion-reduce`: checked against the system's reduced-motion setting when the frame draws; GPUI doesn't report it yet, so it needs a platform hook
+  - Classes: `motion-reduce:flex`
+- `motion-safe`: checked against the system's reduced-motion setting when the frame draws; GPUI doesn't report it yet, so it needs a platform hook
+  - Classes: `motion-safe:flex`
+- `portrait`: checked against the window's width and height when the frame draws, as breakpoints are
+  - Classes: `portrait:flex`
+- `scrollbar-width`: GPUI's style has a `scrollbar_width` field; what GPUI does with it needs checking first
+  - Classes: `scrollbar-auto`, `scrollbar-thin`, `scrollbar-none`
+- `text-wrap`: `text-wrap` and `text-nowrap` map to GPUI's white space, `normal` or `nowrap`. `text-balance` and `text-pretty` stay unsupported
+  - Classes: `text-wrap`, `text-nowrap`, `text-balance`
 
 ## No GPUI equivalent
 
-GPUI has no counterpart: filters, masks, blend modes, 3D transforms, transforms in general (`translate-*` maps to an offset instead), tables, columns, floats, scroll snapping and scroll margins, z-index (GPUI paints in tree order), child selectors (`divide-*`, `space-*`), inline and table display, fixed and sticky positions, text balancing, hyphenation, and browser-only properties. Listed in the README's Differences.
+GPUI has no counterpart today. Each group gives its reason, then sample classes.
 
-- `--tw-scroll-snap-strictness`: `snap-mandatory`, `snap-proximity`
-- `accent`: `accent-red-500`, `accent-red-500/50`, `accent-red-500/2.25`
-- `align`: `align-baseline`, `align-top`, `align-middle`
-- `animate`: `animate-spin`, `animate-none`, `animate-[bounce_1s_infinite]`
-- `appearance`: `appearance-none`, `appearance-auto`
-- `aspect-ratio`: `aspect-video`, `aspect-[10/9]`, `aspect-4/3`
-- `backdrop-filter`: `backdrop-filter`, `backdrop-filter-none`, `backdrop-blur-none`
-- `bg-blend`: `bg-blend-normal`, `bg-blend-multiply`, `bg-blend-overlay`
-- `bg-clip`: `bg-clip-border`, `bg-clip-padding`, `bg-clip-content`
-- `bg-origin`: `bg-origin-border`, `bg-origin-padding`, `bg-origin-content`
-- `bg-position`: `bg-position-[120px]`, `bg-position-[120px_120px]`
-- `bg-size`: `bg-size-[120px]`, `bg-size-[120px_120px]`
-- `box-decoration`: `box-decoration-slice`, `box-decoration-clone`, `decoration-slice`
-- `box-sizing`: `box-border`, `box-content`
-- `break-after`: `break-after-auto`, `break-after-avoid`, `break-after-all`
-- `break-before`: `break-before-auto`, `break-before-avoid`, `break-before-all`
-- `break-inside`: `break-inside-auto`, `break-inside-avoid`, `break-inside-avoid-page`
-- `caption-side`: `caption-top`, `caption-bottom`
-- `caret`: `caret-red-500`, `caret-red-500/50`, `caret-red-500/2.25`
-- `clear`: `clear-start`, `clear-end`, `clear-right`
-- `color-scheme`: `scheme-normal`, `scheme-dark`, `scheme-light`
-- `columns`: `columns-auto`, `columns-3xs`, `columns-7xl`
-- `contain`: `contain-none`, `contain-content`, `contain-strict`
-- `content`: `content-slash`, `content-["hello_world"]`
-- `decoration`: `decoration-red-500`, `decoration-red-500/50`, `decoration-red-500/[0.5]`
-- `display`: `inline`, `table`, `inline-table`
-- `divide-color`: `divide-red-500`, `divide-red-500/50`, `divide-red-500/2.25`
-- `divide-style`: `divide-solid`, `divide-dashed`, `divide-dotted`
-- `divide-x`: `divide-x`, `divide-x-0`, `divide-x-4`
-- `divide-x-reverse`: `divide-x-reverse`
-- `divide-y`: `divide-y`, `divide-y-0`, `divide-y-4`
-- `divide-y-reverse`: `divide-y-reverse`
-- `field-sizing`: `field-sizing-content`, `field-sizing-fixed`
-- `fill`: `fill-red-500`, `fill-red-500/50`, `fill-red-500/2.25`
-- `filter`: `filter`, `filter-none`, `blur-xl`
-- `float`: `float-start`, `float-end`, `float-right`
-- `font-features`: `font-features-["smcp"]`, `font-features-["c2sc","smcp"]`, `font-features-(--my-features)`
-- `font-smoothing`: `antialiased`, `subpixel-antialiased`
-- `font-stretch`: `font-stretch-ultra-expanded`, `font-stretch-50%`, `font-stretch-200%`
-- `font-variant-numeric`: `normal-nums`, `ordinal`, `slashed-zero`
-- `forced-color-adjust`: `forced-color-adjust-none`, `forced-color-adjust-auto`
-- `hyphens`: `hyphens-none`, `hyphens-manual`, `hyphens-auto`
-- `indent`: `indent-[4px]`, `-indent-[4px]`
-- `isolation`: `isolate`, `isolation-auto`
-- `list`: `list-none`, `list-disc`, `list-decimal`
-- `list-image`: `list-image-none`, `list-image-none`
-- `list-style-position`: `list-inside`, `list-outside`
-- `mask`: `mask-none`, `mask-[linear-gradient(#ffff,#0000)]`, `mask-[url(http://example.com)]`
-- `mask-b-from`: `mask-b-from-0`, `mask-b-from-1.5`, `mask-b-from-2`
-- `mask-b-to`: `mask-b-to-0`, `mask-b-to-1.5`, `mask-b-to-2`
-- `mask-clip`: `mask-clip-border`, `mask-clip-padding`, `mask-clip-content`
-- `mask-conic`: `mask-conic-0`, `mask-conic-1`, `-mask-conic-1`
-- `mask-conic-from`: `mask-conic-from-0`, `mask-conic-from-1.5`, `mask-conic-from-2`
-- `mask-conic-to`: `mask-conic-to-0`, `mask-conic-to-1.5`, `mask-conic-to-2`
-- `mask-l-from`: `mask-l-from-0`, `mask-l-from-1.5`, `mask-l-from-2`
-- `mask-l-to`: `mask-l-to-0`, `mask-l-to-1.5`, `mask-l-to-2`
-- `mask-linear`: `mask-linear-0`, `mask-linear-1`, `-mask-linear-1`
-- `mask-linear-from`: `mask-linear-from-0`, `mask-linear-from-1.5`, `mask-linear-from-2`
-- `mask-linear-to`: `mask-linear-to-0`, `mask-linear-to-1.5`, `mask-linear-to-2`
-- `mask-origin`: `mask-origin-border`, `mask-origin-padding`, `mask-origin-content`
-- `mask-position`: `mask-position-[120px]`, `mask-position-[120px_120px]`
-- `mask-r-from`: `mask-r-from-0`, `mask-r-from-1.5`, `mask-r-from-2`
-- `mask-r-to`: `mask-r-to-0`, `mask-r-to-1.5`, `mask-r-to-2`
-- `mask-radial`: `mask-circle`, `mask-ellipse`, `mask-radial-closest-side`
-- `mask-radial-at`: `mask-radial-at-top`, `mask-radial-at-top-left`, `mask-radial-at-top-right`
-- `mask-radial-from`: `mask-radial-from-0`, `mask-radial-from-1.5`, `mask-radial-from-2`
-- `mask-radial-to`: `mask-radial-to-0`, `mask-radial-to-1.5`, `mask-radial-to-2`
-- `mask-size`: `mask-size-[120px]`, `mask-size-[120px_120px]`
-- `mask-t-from`: `mask-t-from-0`, `mask-t-from-1.5`, `mask-t-from-2`
-- `mask-t-to`: `mask-t-to-0`, `mask-t-to-1.5`, `mask-t-to-2`
-- `mask-x-from`: `mask-x-from-0`, `mask-x-from-1.5`, `mask-x-from-2`
-- `mask-x-to`: `mask-x-to-0`, `mask-x-to-1.5`, `mask-x-to-2`
-- `mask-y-from`: `mask-y-from-0`, `mask-y-from-1.5`, `mask-y-from-2`
-- `mask-y-to`: `mask-y-to-0`, `mask-y-to-1.5`, `mask-y-to-2`
-- `mix-blend`: `mix-blend-normal`, `mix-blend-multiply`, `mix-blend-overlay`
-- `not-sr-only`: `not-sr-only`
-- `object`: `object-contain`, `object-cover`, `object-fill`
-- `origin`: `origin-center`, `origin-top`, `origin-top-right`
-- `overscroll`: `overscroll-auto`, `overscroll-contain`, `overscroll-none`
-- `overscroll-x`: `overscroll-x-auto`, `overscroll-x-contain`, `overscroll-x-none`
-- `overscroll-y`: `overscroll-y-auto`, `overscroll-y-contain`, `overscroll-y-none`
-- `perspective`: `perspective-normal`, `perspective-dramatic`, `perspective-none`
-- `perspective-origin`: `perspective-origin-center`, `perspective-origin-top`, `perspective-origin-top-right`
-- `position`: `static`, `fixed`, `sticky`
-- `resize`: `resize-none`, `resize`, `resize-x`
-- `rotate`: `rotate-45`, `-rotate-45`, `rotate-[123deg]`
-- `rotate-x`: `rotate-x-45`, `-rotate-x-45`, `rotate-x-[123deg]`
-- `rotate-y`: `rotate-y-45`, `rotate-y-[123deg]`, `rotate-y-(--var)`
-- `rotate-z`: `rotate-z-45`, `rotate-z-[123deg]`, `rotate-z-(--var)`
-- `scale`: `scale-50`, `-scale-50`, `scale-[2]`
-- `scale-3d`: `scale-3d`
-- `scale-x`: `scale-x-50`, `-scale-x-50`, `scale-x-[2]`
-- `scale-y`: `scale-y-50`, `-scale-y-50`, `scale-y-[2]`
-- `scale-z`: `scale-z-50`, `-scale-z-50`, `scale-z-[123deg]`
-- `scroll-behavior`: `scroll-auto`, `scroll-smooth`
-- `scroll-m`: `scroll-m-4`, `scroll-m-[4px]`, `-scroll-m-4`
-- `scroll-mb`: `scroll-mb-4`, `scroll-mb-[4px]`, `-scroll-mb-4`
-- `scroll-mbe`: `scroll-mbe-4`, `scroll-mbe-[4px]`, `-scroll-mbe-4`
-- `scroll-mbs`: `scroll-mbs-4`, `scroll-mbs-[4px]`, `-scroll-mbs-4`
-- `scroll-me`: `scroll-me-4`, `scroll-me-[4px]`, `-scroll-me-4`
-- `scroll-ml`: `scroll-ml-4`, `scroll-ml-[4px]`, `-scroll-ml-4`
-- `scroll-mr`: `scroll-mr-4`, `scroll-mr-[4px]`, `-scroll-mr-4`
-- `scroll-ms`: `scroll-ms-4`, `scroll-ms-[4px]`, `-scroll-ms-4`
-- `scroll-mt`: `scroll-mt-4`, `scroll-mt-[4px]`, `-scroll-mt-4`
-- `scroll-mx`: `scroll-mx-4`, `scroll-mx-[4px]`, `-scroll-mx-4`
-- `scroll-my`: `scroll-my-4`, `scroll-my-[4px]`, `-scroll-my-4`
-- `scroll-p`: `scroll-p-4`, `scroll-p-[4px]`
-- `scroll-pb`: `scroll-pb-4`, `scroll-pb-[4px]`
-- `scroll-pbe`: `scroll-pbe-4`, `scroll-pbe-[4px]`
-- `scroll-pbs`: `scroll-pbs-4`, `scroll-pbs-[4px]`
-- `scroll-pe`: `scroll-pe-4`, `scroll-pe-[4px]`
-- `scroll-pl`: `scroll-pl-4`, `scroll-pl-[4px]`
-- `scroll-pr`: `scroll-pr-4`, `scroll-pr-[4px]`
-- `scroll-ps`: `scroll-ps-4`, `scroll-ps-[4px]`
-- `scroll-pt`: `scroll-pt-4`, `scroll-pt-[4px]`
-- `scroll-px`: `scroll-px-4`, `scroll-px-[4px]`
-- `scroll-py`: `scroll-py-4`, `scroll-py-[4px]`
-- `scroll-snap-align`: `snap-align-none`, `snap-start`, `snap-end`
-- `scroll-snap-stop`: `snap-normal`, `snap-always`
-- `scroll-snap-type`: `snap-none`, `snap-x`, `snap-y`
-- `scrollbar-gutter`: `scrollbar-gutter-auto`, `scrollbar-gutter-stable`, `scrollbar-gutter-both`
-- `scrollbar-thumb`: `scrollbar-thumb-red-500`, `scrollbar-thumb-red-500/50`, `scrollbar-thumb-red-500/[0.5]`
-- `scrollbar-track`: `scrollbar-track-red-500`, `scrollbar-track-red-500/50`, `scrollbar-track-red-500/[0.5]`
-- `scrollbar-width`: `scrollbar-auto`, `scrollbar-thin`, `scrollbar-none`
-- `select`: `select-none`, `select-text`, `select-all`
-- `skew`: `skew-6`, `-skew-6`, `skew-[123deg]`
-- `skew-x`: `skew-x-6`, `-skew-x-6`, `skew-x-[123deg]`
-- `skew-y`: `skew-y-6`, `-skew-y-6`, `skew-y-[123deg]`
-- `space-x`: `space-x-0`, `space-x-[0]`, `space-x-[0px]`
-- `space-x-reverse`: `space-x-reverse`
-- `space-y`: `space-y-0`, `space-y-[0]`, `space-y-[0px]`
-- `space-y-reverse`: `space-y-reverse`
-- `sr-only`: `sr-only`
-- `stroke`: `stroke-red-500`, `stroke-red-500/50`, `stroke-red-500/2.25`
-- `tab`: `tab-2`, `tab-8`, `tab-[12px]`
-- `table-layout`: `table-auto`, `table-fixed`
-- `text-shadow`: `text-shadow-2xs`, `text-shadow-sm`, `text-shadow-none`
-- `text-wrap`: `text-wrap`, `text-nowrap`, `text-balance`
-- `touch-action`: `touch-auto`, `touch-none`, `touch-manipulation`
-- `touch-pan`: `touch-pan-x`, `touch-pan-left`, `touch-pan-right`
-- `touch-pinch-zoom`: `touch-pinch-zoom`
-- `transform`: `transform-cpu`, `transform-gpu`, `transform-none`
-- `transition-behavior`: `transition-discrete`, `transition-normal`
-- `translate-3d`: `translate-3d`
-- `translate-z`: `-translate-z-px`, `translate-z-px`
-- `underline-offset`: `underline-offset-auto`, `underline-offset-4`, `-underline-offset-4`
-- `will-change`: `will-change-auto`, `will-change-contents`, `will-change-transform`
-- `word-break`: `break-normal`, `break-words`, `break-all`
-- `z-index`: `z-auto`, `z-10`, `-z-10`
-- `zoom`: `zoom-50`, `zoom-100`
+- `--tw-scroll-snap-strictness`: GPUI scrolling has no snap points
+  - Classes: `snap-mandatory`, `snap-proximity`
+- `accent`: GPUI has no native form controls to tint
+  - Classes: `accent-red-500`, `accent-red-500/50`, `accent-red-500/2.25`
+- `align`: GPUI has no inline layout, so nothing for `vertical-align` to align
+  - Classes: `align-baseline`, `align-top`, `align-middle`
+- `animate`: GPUI has no CSS keyframes; animation is code, through `with_animation`
+  - Classes: `animate-spin`, `animate-none`, `animate-[bounce_1s_infinite]`
+- `appearance`: GPUI has no native form controls to restyle
+  - Classes: `appearance-none`, `appearance-auto`
+- `backdrop-filter`: GPUI draws no filters
+  - Classes: `backdrop-filter`, `backdrop-filter-none`, `backdrop-blur-none`
+- `bg-blend`: GPUI's backgrounds are colors and gradients filling the border box, with no image, clip, origin, or blending
+  - Classes: `bg-blend-normal`, `bg-blend-multiply`, `bg-blend-overlay`
+- `bg-clip`: GPUI's backgrounds are colors and gradients filling the border box, with no image, clip, origin, or blending
+  - Classes: `bg-clip-border`, `bg-clip-padding`, `bg-clip-content`
+- `bg-origin`: GPUI's backgrounds are colors and gradients filling the border box, with no image, clip, origin, or blending
+  - Classes: `bg-origin-border`, `bg-origin-padding`, `bg-origin-content`
+- `bg-position`: GPUI's backgrounds are colors and gradients filling the border box, with no image, clip, origin, or blending
+  - Classes: `bg-position-[120px]`, `bg-position-[120px_120px]`
+- `bg-size`: GPUI's backgrounds are colors and gradients filling the border box, with no image, clip, origin, or blending
+  - Classes: `bg-size-[120px]`, `bg-size-[120px_120px]`
+- `box-decoration`: GPUI has no inline boxes to break across lines
+  - Classes: `box-decoration-slice`, `box-decoration-clone`, `decoration-slice`
+- `box-sizing`: GPUI's sizes always include padding and border (`border-box`)
+  - Classes: `box-border`, `box-content`
+- `break-after`: GPUI has no pages or columns to break
+  - Classes: `break-after-auto`, `break-after-avoid`, `break-after-all`
+- `break-before`: GPUI has no pages or columns to break
+  - Classes: `break-before-auto`, `break-before-avoid`, `break-before-all`
+- `break-inside`: GPUI has no pages or columns to break
+  - Classes: `break-inside-auto`, `break-inside-avoid`, `break-inside-avoid-page`
+- `caption-side`: GPUI has no table layout
+  - Classes: `caption-top`, `caption-bottom`
+- `caret`: GPUI's text fields draw their own caret, with no style for its color
+  - Classes: `caret-red-500`, `caret-red-500/50`, `caret-red-500/2.25`
+- `clear`: GPUI has no floats
+  - Classes: `clear-start`, `clear-end`, `clear-right`
+- `color-scheme`: GPUI has no browser-drawn controls that follow a color scheme
+  - Classes: `scheme-normal`, `scheme-dark`, `scheme-light`
+- `columns`: GPUI has no multi-column layout
+  - Classes: `columns-auto`, `columns-3xs`, `columns-7xl`
+- `contain`: a browser rendering hint, with nothing in GPUI to hint
+  - Classes: `contain-none`, `contain-content`, `contain-strict`
+- `content`: GPUI has no `::before` or `::after` content
+  - Classes: `content-slash`, `content-["hello_world"]`
+- `display`: GPUI's display is block, flex, grid, or none, with no inline or table display
+  - Classes: `inline`, `table`, `inline-table`
+- `divide-color`: styles an element's children (`> * + *`), and a GPUI element can't restyle the children handed to it
+  - Instead: put the border or margin on the children, or use `gap-*`
+  - Classes: `divide-red-500`, `divide-red-500/50`, `divide-red-500/2.25`
+- `divide-style`: styles an element's children (`> * + *`), and a GPUI element can't restyle the children handed to it
+  - Instead: put the border or margin on the children, or use `gap-*`
+  - Classes: `divide-solid`, `divide-dashed`, `divide-dotted`
+- `divide-x`: styles an element's children (`> * + *`), and a GPUI element can't restyle the children handed to it
+  - Instead: put the border or margin on the children, or use `gap-*`
+  - Classes: `divide-x`, `divide-x-0`, `divide-x-4`
+- `divide-x-reverse`: styles an element's children (`> * + *`), and a GPUI element can't restyle the children handed to it
+  - Instead: put the border or margin on the children, or use `gap-*`
+  - Classes: `divide-x-reverse`
+- `divide-y`: styles an element's children (`> * + *`), and a GPUI element can't restyle the children handed to it
+  - Instead: put the border or margin on the children, or use `gap-*`
+  - Classes: `divide-y`, `divide-y-0`, `divide-y-4`
+- `divide-y-reverse`: styles an element's children (`> * + *`), and a GPUI element can't restyle the children handed to it
+  - Instead: put the border or margin on the children, or use `gap-*`
+  - Classes: `divide-y-reverse`
+- `field-sizing`: GPUI has no native form fields to size
+  - Classes: `field-sizing-content`, `field-sizing-fixed`
+- `fill`: GPUI's SVGs paint in one color, the element's text color, with no separate fill or stroke
+  - Classes: `fill-red-500`, `fill-red-500/50`, `fill-red-500/2.25`
+- `filter`: GPUI draws no filters
+  - Classes: `filter`, `filter-none`, `blur-xl`
+- `float`: GPUI has no floats
+  - Classes: `float-start`, `float-end`, `float-right`
+- `font-smoothing`: GPUI's text style has no font features, width axis, numeric variants, or smoothing control
+  - Classes: `antialiased`, `subpixel-antialiased`
+- `font-stretch`: GPUI's text style has no font features, width axis, numeric variants, or smoothing control
+  - Classes: `font-stretch-ultra-expanded`, `font-stretch-50%`, `font-stretch-200%`
+- `forced-color-adjust`: GPUI has no forced-colors mode
+  - Classes: `forced-color-adjust-none`, `forced-color-adjust-auto`
+- `hyphens`: GPUI's text wraps at word boundaries, or not at all, with no hyphenation, balancing, or breaking inside words
+  - Classes: `hyphens-none`, `hyphens-manual`, `hyphens-auto`
+- `indent`: GPUI's text has no first-line indent or tab size
+  - Classes: `indent-[4px]`, `-indent-[4px]`
+- `isolation`: GPUI has no blend modes, so no stacking contexts to isolate them
+  - Classes: `isolate`, `isolation-auto`
+- `list`: GPUI has no list items or markers
+  - Classes: `list-none`, `list-disc`, `list-decimal`
+- `list-image`: GPUI has no list items or markers
+  - Classes: `list-image-none`, `list-image-none`
+- `list-style-position`: GPUI has no list items or markers
+  - Classes: `list-inside`, `list-outside`
+- `mask`: GPUI draws no masks
+  - Classes: `mask-none`, `mask-[linear-gradient(#ffff,#0000)]`, `mask-[url(http://example.com)]`
+- `mask-b-from`: GPUI draws no masks
+  - Classes: `mask-b-from-0`, `mask-b-from-1.5`, `mask-b-from-2`
+- `mask-b-to`: GPUI draws no masks
+  - Classes: `mask-b-to-0`, `mask-b-to-1.5`, `mask-b-to-2`
+- `mask-clip`: GPUI draws no masks
+  - Classes: `mask-clip-border`, `mask-clip-padding`, `mask-clip-content`
+- `mask-conic`: GPUI draws no masks
+  - Classes: `mask-conic-0`, `mask-conic-1`, `-mask-conic-1`
+- `mask-conic-from`: GPUI draws no masks
+  - Classes: `mask-conic-from-0`, `mask-conic-from-1.5`, `mask-conic-from-2`
+- `mask-conic-to`: GPUI draws no masks
+  - Classes: `mask-conic-to-0`, `mask-conic-to-1.5`, `mask-conic-to-2`
+- `mask-l-from`: GPUI draws no masks
+  - Classes: `mask-l-from-0`, `mask-l-from-1.5`, `mask-l-from-2`
+- `mask-l-to`: GPUI draws no masks
+  - Classes: `mask-l-to-0`, `mask-l-to-1.5`, `mask-l-to-2`
+- `mask-linear`: GPUI draws no masks
+  - Classes: `mask-linear-0`, `mask-linear-1`, `-mask-linear-1`
+- `mask-linear-from`: GPUI draws no masks
+  - Classes: `mask-linear-from-0`, `mask-linear-from-1.5`, `mask-linear-from-2`
+- `mask-linear-to`: GPUI draws no masks
+  - Classes: `mask-linear-to-0`, `mask-linear-to-1.5`, `mask-linear-to-2`
+- `mask-origin`: GPUI draws no masks
+  - Classes: `mask-origin-border`, `mask-origin-padding`, `mask-origin-content`
+- `mask-position`: GPUI draws no masks
+  - Classes: `mask-position-[120px]`, `mask-position-[120px_120px]`
+- `mask-r-from`: GPUI draws no masks
+  - Classes: `mask-r-from-0`, `mask-r-from-1.5`, `mask-r-from-2`
+- `mask-r-to`: GPUI draws no masks
+  - Classes: `mask-r-to-0`, `mask-r-to-1.5`, `mask-r-to-2`
+- `mask-radial`: GPUI draws no masks
+  - Classes: `mask-circle`, `mask-ellipse`, `mask-radial-closest-side`
+- `mask-radial-at`: GPUI draws no masks
+  - Classes: `mask-radial-at-top`, `mask-radial-at-top-left`, `mask-radial-at-top-right`
+- `mask-radial-from`: GPUI draws no masks
+  - Classes: `mask-radial-from-0`, `mask-radial-from-1.5`, `mask-radial-from-2`
+- `mask-radial-to`: GPUI draws no masks
+  - Classes: `mask-radial-to-0`, `mask-radial-to-1.5`, `mask-radial-to-2`
+- `mask-size`: GPUI draws no masks
+  - Classes: `mask-size-[120px]`, `mask-size-[120px_120px]`
+- `mask-t-from`: GPUI draws no masks
+  - Classes: `mask-t-from-0`, `mask-t-from-1.5`, `mask-t-from-2`
+- `mask-t-to`: GPUI draws no masks
+  - Classes: `mask-t-to-0`, `mask-t-to-1.5`, `mask-t-to-2`
+- `mask-x-from`: GPUI draws no masks
+  - Classes: `mask-x-from-0`, `mask-x-from-1.5`, `mask-x-from-2`
+- `mask-x-to`: GPUI draws no masks
+  - Classes: `mask-x-to-0`, `mask-x-to-1.5`, `mask-x-to-2`
+- `mask-y-from`: GPUI draws no masks
+  - Classes: `mask-y-from-0`, `mask-y-from-1.5`, `mask-y-from-2`
+- `mask-y-to`: GPUI draws no masks
+  - Classes: `mask-y-to-0`, `mask-y-to-1.5`, `mask-y-to-2`
+- `mix-blend`: GPUI has no blend modes, so no stacking contexts to isolate them
+  - Classes: `mix-blend-normal`, `mix-blend-multiply`, `mix-blend-overlay`
+- `not-sr-only`: GPUI's accessibility tree is separate from what it draws: give an element an accessible label instead of hiding text off screen
+  - Classes: `not-sr-only`
+- `object`: GPUI's `img` takes its own `object_fit`, not a style class
+  - Classes: `object-contain`, `object-cover`, `object-fill`
+- `origin`: GPUI has no transforms (`translate-*` maps to an offset)
+  - Classes: `origin-center`, `origin-top`, `origin-top-right`
+- `overscroll`: GPUI has no scroll chaining or overscroll effects to control
+  - Classes: `overscroll-auto`, `overscroll-contain`, `overscroll-none`
+- `overscroll-x`: GPUI has no scroll chaining or overscroll effects to control
+  - Classes: `overscroll-x-auto`, `overscroll-x-contain`, `overscroll-x-none`
+- `overscroll-y`: GPUI has no scroll chaining or overscroll effects to control
+  - Classes: `overscroll-y-auto`, `overscroll-y-contain`, `overscroll-y-none`
+- `perspective`: GPUI has no transforms (`translate-*` maps to an offset)
+  - Classes: `perspective-normal`, `perspective-dramatic`, `perspective-none`
+- `perspective-origin`: GPUI has no transforms (`translate-*` maps to an offset)
+  - Classes: `perspective-origin-center`, `perspective-origin-top`, `perspective-origin-top-right`
+- `position`: GPUI's position is relative or absolute, with no static, fixed, or sticky
+  - Classes: `static`, `fixed`, `sticky`
+- `resize`: GPUI has no user-resizable elements
+  - Classes: `resize-none`, `resize`, `resize-x`
+- `rotate`: GPUI has no transforms (`translate-*` maps to an offset)
+  - Classes: `rotate-45`, `-rotate-45`, `rotate-[123deg]`
+- `rotate-x`: GPUI has no transforms (`translate-*` maps to an offset)
+  - Classes: `rotate-x-45`, `-rotate-x-45`, `rotate-x-[123deg]`
+- `rotate-y`: GPUI has no transforms (`translate-*` maps to an offset)
+  - Classes: `rotate-y-45`, `rotate-y-[123deg]`, `rotate-y-(--var)`
+- `rotate-z`: GPUI has no transforms (`translate-*` maps to an offset)
+  - Classes: `rotate-z-45`, `rotate-z-[123deg]`, `rotate-z-(--var)`
+- `scale`: GPUI has no transforms (`translate-*` maps to an offset)
+  - Classes: `scale-50`, `-scale-50`, `scale-[2]`
+- `scale-3d`: GPUI has no transforms (`translate-*` maps to an offset)
+  - Classes: `scale-3d`
+- `scale-x`: GPUI has no transforms (`translate-*` maps to an offset)
+  - Classes: `scale-x-50`, `-scale-x-50`, `scale-x-[2]`
+- `scale-y`: GPUI has no transforms (`translate-*` maps to an offset)
+  - Classes: `scale-y-50`, `-scale-y-50`, `scale-y-[2]`
+- `scale-z`: GPUI has no transforms (`translate-*` maps to an offset)
+  - Classes: `scale-z-50`, `-scale-z-50`, `scale-z-[123deg]`
+- `scroll-behavior`: GPUI scrolls by its own rules, with no smooth-scrolling style (this app's smooth scrolling is a widget)
+  - Classes: `scroll-auto`, `scroll-smooth`
+- `scroll-m`: GPUI scrolling has no snap points, so no scroll margins
+  - Classes: `scroll-m-4`, `scroll-m-[4px]`, `-scroll-m-4`
+- `scroll-mb`: GPUI scrolling has no snap points, so no scroll margins
+  - Classes: `scroll-mb-4`, `scroll-mb-[4px]`, `-scroll-mb-4`
+- `scroll-mbe`: GPUI scrolling has no snap points, so no scroll margins
+  - Classes: `scroll-mbe-4`, `scroll-mbe-[4px]`, `-scroll-mbe-4`
+- `scroll-mbs`: GPUI scrolling has no snap points, so no scroll margins
+  - Classes: `scroll-mbs-4`, `scroll-mbs-[4px]`, `-scroll-mbs-4`
+- `scroll-me`: GPUI scrolling has no snap points, so no scroll margins
+  - Classes: `scroll-me-4`, `scroll-me-[4px]`, `-scroll-me-4`
+- `scroll-ml`: GPUI scrolling has no snap points, so no scroll margins
+  - Classes: `scroll-ml-4`, `scroll-ml-[4px]`, `-scroll-ml-4`
+- `scroll-mr`: GPUI scrolling has no snap points, so no scroll margins
+  - Classes: `scroll-mr-4`, `scroll-mr-[4px]`, `-scroll-mr-4`
+- `scroll-ms`: GPUI scrolling has no snap points, so no scroll margins
+  - Classes: `scroll-ms-4`, `scroll-ms-[4px]`, `-scroll-ms-4`
+- `scroll-mt`: GPUI scrolling has no snap points, so no scroll margins
+  - Classes: `scroll-mt-4`, `scroll-mt-[4px]`, `-scroll-mt-4`
+- `scroll-mx`: GPUI scrolling has no snap points, so no scroll margins
+  - Classes: `scroll-mx-4`, `scroll-mx-[4px]`, `-scroll-mx-4`
+- `scroll-my`: GPUI scrolling has no snap points, so no scroll margins
+  - Classes: `scroll-my-4`, `scroll-my-[4px]`, `-scroll-my-4`
+- `scroll-p`: GPUI scrolling has no snap points, so no scroll padding
+  - Classes: `scroll-p-4`, `scroll-p-[4px]`
+- `scroll-pb`: GPUI scrolling has no snap points, so no scroll padding
+  - Classes: `scroll-pb-4`, `scroll-pb-[4px]`
+- `scroll-pbe`: GPUI scrolling has no snap points, so no scroll padding
+  - Classes: `scroll-pbe-4`, `scroll-pbe-[4px]`
+- `scroll-pbs`: GPUI scrolling has no snap points, so no scroll padding
+  - Classes: `scroll-pbs-4`, `scroll-pbs-[4px]`
+- `scroll-pe`: GPUI scrolling has no snap points, so no scroll padding
+  - Classes: `scroll-pe-4`, `scroll-pe-[4px]`
+- `scroll-pl`: GPUI scrolling has no snap points, so no scroll padding
+  - Classes: `scroll-pl-4`, `scroll-pl-[4px]`
+- `scroll-pr`: GPUI scrolling has no snap points, so no scroll padding
+  - Classes: `scroll-pr-4`, `scroll-pr-[4px]`
+- `scroll-ps`: GPUI scrolling has no snap points, so no scroll padding
+  - Classes: `scroll-ps-4`, `scroll-ps-[4px]`
+- `scroll-pt`: GPUI scrolling has no snap points, so no scroll padding
+  - Classes: `scroll-pt-4`, `scroll-pt-[4px]`
+- `scroll-px`: GPUI scrolling has no snap points, so no scroll padding
+  - Classes: `scroll-px-4`, `scroll-px-[4px]`
+- `scroll-py`: GPUI scrolling has no snap points, so no scroll padding
+  - Classes: `scroll-py-4`, `scroll-py-[4px]`
+- `scroll-snap-align`: GPUI scrolling has no snap points
+  - Classes: `snap-align-none`, `snap-start`, `snap-end`
+- `scroll-snap-stop`: GPUI scrolling has no snap points
+  - Classes: `snap-normal`, `snap-always`
+- `scroll-snap-type`: GPUI scrolling has no snap points
+  - Classes: `snap-none`, `snap-x`, `snap-y`
+- `scrollbar-gutter`: GPUI draws no scrollbars of its own to style (this app's scrollbar is a widget)
+  - Classes: `scrollbar-gutter-auto`, `scrollbar-gutter-stable`, `scrollbar-gutter-both`
+- `scrollbar-thumb`: GPUI draws no scrollbars of its own to style (this app's scrollbar is a widget)
+  - Classes: `scrollbar-thumb-red-500`, `scrollbar-thumb-red-500/50`, `scrollbar-thumb-red-500/[0.5]`
+- `scrollbar-track`: GPUI draws no scrollbars of its own to style (this app's scrollbar is a widget)
+  - Classes: `scrollbar-track-red-500`, `scrollbar-track-red-500/50`, `scrollbar-track-red-500/[0.5]`
+- `select`: GPUI has no text selection on plain elements; selectable text is a widget's own
+  - Classes: `select-none`, `select-text`, `select-all`
+- `skew`: GPUI has no transforms (`translate-*` maps to an offset)
+  - Classes: `skew-6`, `-skew-6`, `skew-[123deg]`
+- `skew-x`: GPUI has no transforms (`translate-*` maps to an offset)
+  - Classes: `skew-x-6`, `-skew-x-6`, `skew-x-[123deg]`
+- `skew-y`: GPUI has no transforms (`translate-*` maps to an offset)
+  - Classes: `skew-y-6`, `-skew-y-6`, `skew-y-[123deg]`
+- `space-x`: styles an element's children (`> * + *`), and a GPUI element can't restyle the children handed to it
+  - Instead: put the border or margin on the children, or use `gap-*`
+  - Classes: `space-x-0`, `space-x-[0]`, `space-x-[0px]`
+- `space-x-reverse`: styles an element's children (`> * + *`), and a GPUI element can't restyle the children handed to it
+  - Instead: put the border or margin on the children, or use `gap-*`
+  - Classes: `space-x-reverse`
+- `space-y`: styles an element's children (`> * + *`), and a GPUI element can't restyle the children handed to it
+  - Instead: put the border or margin on the children, or use `gap-*`
+  - Classes: `space-y-0`, `space-y-[0]`, `space-y-[0px]`
+- `space-y-reverse`: styles an element's children (`> * + *`), and a GPUI element can't restyle the children handed to it
+  - Instead: put the border or margin on the children, or use `gap-*`
+  - Classes: `space-y-reverse`
+- `sr-only`: GPUI's accessibility tree is separate from what it draws: give an element an accessible label instead of hiding text off screen
+  - Classes: `sr-only`
+- `stroke`: GPUI's SVGs paint in one color, the element's text color, with no separate fill or stroke
+  - Classes: `stroke-red-500`, `stroke-red-500/50`, `stroke-red-500/2.25`
+- `tab`: GPUI's text has no first-line indent or tab size
+  - Classes: `tab-2`, `tab-8`, `tab-[12px]`
+- `table-layout`: GPUI has no table layout
+  - Classes: `table-auto`, `table-fixed`
+- `text-shadow`: GPUI draws no text shadows
+  - Classes: `text-shadow-2xs`, `text-shadow-sm`, `text-shadow-none`
+- `touch-action`: GPUI handles touch gestures in code, with no style to limit them
+  - Classes: `touch-auto`, `touch-none`, `touch-manipulation`
+- `touch-pan`: GPUI handles touch gestures in code, with no style to limit them
+  - Classes: `touch-pan-x`, `touch-pan-left`, `touch-pan-right`
+- `touch-pinch-zoom`: GPUI handles touch gestures in code, with no style to limit them
+  - Classes: `touch-pinch-zoom`
+- `transform`: a browser rendering hint, with nothing in GPUI to hint
+  - Classes: `transform-cpu`, `transform-gpu`, `transform-none`
+- `transition-behavior`: GPUI has no CSS transitions (this app's transitions are code, in its motion module)
+  - Classes: `transition-discrete`, `transition-normal`
+- `translate-3d`: GPUI has no transforms (`translate-*` maps to an offset)
+  - Classes: `translate-3d`
+- `translate-z`: GPUI has no transforms (`translate-*` maps to an offset)
+  - Classes: `-translate-z-px`, `translate-z-px`
+- `underline-offset`: GPUI's underline sits at the font's position, with no offset
+  - Classes: `underline-offset-auto`, `underline-offset-4`, `-underline-offset-4`
+- `will-change`: a browser rendering hint, with nothing in GPUI to hint
+  - Classes: `will-change-auto`, `will-change-contents`, `will-change-transform`
+- `word-break`: GPUI's text wraps at word boundaries, or not at all, with no hyphenation, balancing, or breaking inside words
+  - Classes: `break-normal`, `break-words`, `break-all`
+- `z-index`: GPUI paints in tree order, with no z-index
+  - Classes: `z-auto`, `z-10`, `-z-10`
+- `zoom`: GPUI has no zoom on an element
+  - Classes: `zoom-50`, `zoom-100`
 
 ## Variants GPUI lacks
 
-`tw!` supports `hover:`, `focus-visible:`, `hover-focus:`, and width breakpoints. Other variants select on pseudo-classes, pseudo-elements, ancestors and siblings (`group-*`, `peer-*`, `has-*`, `not-*`, `*:`), attributes (`aria-*`, `data-*`), media features, `@supports`, and container queries, which GPUI has no selector engine for. Listed in the README's Differences.
+`tw!` supports `hover:`, `focus-visible:`, `hover-focus:`, and width breakpoints. Other variants select on pseudo-classes, pseudo-elements, ancestors and siblings (`group-*`, `peer-*`, `has-*`, `not-*`, `*:`), attributes (`aria-*`, `data-*`), media features, `@supports`, and container queries, which GPUI has no selector engine for. Each variant gives its reason, then sample classes.
 
-- `*`: `*:flex`
-- `**`: `**:flex`
-- `@container`: `@container`, `@container-normal`, `@container/sidebar`
-- `active`: `active:flex`, `group-active:flex`, `peer-active:flex`
-- `after`: `after:flex`
-- `any-pointer-coarse`: `any-pointer-coarse:flex`
-- `any-pointer-fine`: `any-pointer-fine:flex`
-- `any-pointer-none`: `any-pointer-none:flex`
-- `aria`: `aria-checked:flex`, `aria-[invalid=spelling]:flex`, `aria-[valuenow=1]:flex`
-- `autofill`: `autofill:flex`, `group-autofill:flex`, `peer-autofill:flex`
-- `backdrop`: `backdrop:flex`
-- `before`: `before:flex`
-- `checked`: `checked:flex`, `group-checked:flex`, `peer-checked:flex`
-- `container queries`: `@lg:flex`, `@lg/name:flex`, `@[123px]:flex`
-- `contrast-less`: `contrast-less:flex`
-- `contrast-more`: `contrast-more:flex`
-- `dark`: `dark:flex`
-- `data`: `data-disabled:flex`, `data-[potato=salad]:flex`, `data-[potato_=_"salad"]:flex`
-- `default`: `default:flex`, `group-default:flex`, `peer-default:flex`
-- `details-content`: `details-content:flex`
-- `disabled`: `disabled:flex`, `group-disabled:flex`, `peer-disabled:flex`
-- `empty`: `empty:flex`, `group-empty:flex`, `peer-empty:flex`
-- `enabled`: `enabled:flex`, `group-enabled:flex`, `peer-enabled:flex`
-- `even`: `even:flex`, `group-even:flex`, `peer-even:flex`
-- `file`: `file:flex`
-- `first`: `first:flex`, `group-first:flex`, `peer-first:flex`
-- `first-letter`: `first-letter:flex`
-- `first-line`: `first-line:flex`
-- `first-of-type`: `first-of-type:flex`, `group-first-of-type:flex`, `peer-first-of-type:flex`
-- `focus`: `focus:flex`, `group-focus:flex`, `peer-focus:flex`
-- `focus-visible`: `group-focus-visible:flex`, `peer-focus-visible:flex`
-- `focus-within`: `focus-within:flex`, `group-focus-within:flex`, `peer-focus-within:flex`
-- `forced-colors`: `forced-colors:flex`
-- `group-*`: `group-hover:flex`, `group-focus:flex`, `group-hocus:flex`
-- `group-[...]`: `group-[&_p]:flex`, `group-[&_p]:hover:flex`, `hover:group-[&_p]:flex`
-- `has`: `has-checked:flex`, `has-[:checked]:flex`, `has-[>img]:flex`
-- `hover`: `group-hover:flex`, `peer-hover:flex`
-- `in`: `in-[p]:flex`, `in-[.group]:flex`, `not-in-[p]:flex`
-- `in-range`: `in-range:flex`, `group-in-range:flex`, `peer-in-range:flex`
-- `indeterminate`: `indeterminate:flex`, `group-indeterminate:flex`, `peer-indeterminate:flex`
-- `inert`: `inert:flex`, `group-inert:flex`, `peer-inert:flex`
-- `invalid`: `invalid:flex`, `group-invalid:flex`, `peer-invalid:flex`
-- `inverted-colors`: `inverted-colors:flex`
-- `landscape`: `landscape:flex`
-- `last`: `last:flex`, `group-last:flex`, `peer-last:flex`
-- `last-of-type`: `last-of-type:flex`, `group-last-of-type:flex`, `peer-last-of-type:flex`
-- `ltr`: `ltr:flex`
-- `marker`: `marker:flex`
-- `min-*`: `min-lg:flex`, `min-sm:flex`, `min-md:flex`
-- `modifiers`: `example-sm`, `example-sm/7`, `example-[12px]`
-- `motion-reduce`: `motion-reduce:flex`
-- `motion-safe`: `motion-safe:flex`
-- `not`: `not-[:checked]:flex`, `not-[@media_print]:flex`, `not-[@media(orientation:portrait)]:flex`
-- `nth`: `nth-3:flex`, `nth-[2n+1]:flex`, `nth-[2n+1_of_.foo]:flex`
-- `odd`: `odd:flex`, `group-odd:flex`, `peer-odd:flex`
-- `only`: `only:flex`, `group-only:flex`, `peer-only:flex`
-- `only-of-type`: `only-of-type:flex`, `group-only-of-type:flex`, `peer-only-of-type:flex`
-- `open`: `open:flex`, `group-open:flex`, `peer-open:flex`
-- `optional`: `optional:flex`, `group-optional:flex`, `peer-optional:flex`
-- `out-of-range`: `out-of-range:flex`, `group-out-of-range:flex`, `peer-out-of-range:flex`
-- `peer-*`: `peer-hover:flex`, `peer-focus:flex`, `peer-hocus:flex`
-- `peer-[...]`: `peer-[&_p]:flex`, `peer-[&_p]:hover:flex`, `hover:peer-[&_p]:flex`
-- `placeholder`: `placeholder-red-500`, `placeholder-red-500/50`, `placeholder-red-500/2.25`
-- `placeholder-shown`: `placeholder-shown:flex`, `group-placeholder-shown:flex`, `peer-placeholder-shown:flex`
-- `pointer-coarse`: `pointer-coarse:flex`
-- `pointer-fine`: `pointer-fine:flex`
-- `pointer-none`: `pointer-none:flex`
-- `portrait`: `portrait:flex`
-- `print`: `print:flex`
-- `read-only`: `read-only:flex`, `group-read-only:flex`, `peer-read-only:flex`
-- `required`: `required:flex`, `group-required:flex`, `peer-required:flex`
-- `rtl`: `rtl:flex`
-- `scripting-none`: `noscript:flex`
-- `selection`: `selection:flex`
-- `starting`: `starting:opacity-0`
-- `supports`: `supports-gap:grid`, `supports-[display:grid]:flex`, `supports-[selector(A_>_B)]:flex`
-- `target`: `target:flex`, `group-target:flex`, `peer-target:flex`
-- `user-invalid`: `user-invalid:flex`, `group-user-invalid:flex`, `peer-user-invalid:flex`
-- `user-valid`: `user-valid:flex`, `group-user-valid:flex`, `peer-user-valid:flex`
-- `valid`: `valid:flex`, `group-valid:flex`, `peer-valid:flex`
-- `visited`: `visited:flex`, `group-visited:flex`, `peer-visited:flex`
+- `*`: selects children, and a GPUI element can't restyle the children handed to it
+  - Instead: style each child
+  - Classes: `*:flex`
+- `**`: selects children, and a GPUI element can't restyle the children handed to it
+  - Instead: style each child
+  - Classes: `**:flex`
+- `@container`: GPUI has no container queries
+  - Instead: read the element's measured width in code
+  - Classes: `@container`, `@container-normal`, `@container/sidebar`
+- `after`: a pseudo-element, and GPUI draws no generated boxes
+  - Instead: a real child element
+  - Classes: `after:flex`
+- `any-pointer-coarse`: GPUI exposes no pointer-type media feature
+  - Classes: `any-pointer-coarse:flex`
+- `any-pointer-fine`: GPUI exposes no pointer-type media feature
+  - Classes: `any-pointer-fine:flex`
+- `any-pointer-none`: GPUI exposes no pointer-type media feature
+  - Classes: `any-pointer-none:flex`
+- `aria`: selects on attributes, and GPUI has no selector engine
+  - Instead: pass the state into `cva!` props
+  - Classes: `aria-checked:flex`, `aria-[invalid=spelling]:flex`, `aria-[valuenow=1]:flex`
+- `autofill`: a form or element state pseudo-class, and GPUI elements have no such states for a selector engine to read
+  - Instead: pass the state into `cva!` props
+  - Classes: `autofill:flex`, `group-autofill:flex`, `peer-autofill:flex`
+- `backdrop`: a pseudo-element, and GPUI draws no generated boxes
+  - Instead: a real child element
+  - Classes: `backdrop:flex`
+- `before`: a pseudo-element, and GPUI draws no generated boxes
+  - Instead: a real child element
+  - Classes: `before:flex`
+- `checked`: a form or element state pseudo-class, and GPUI elements have no such states for a selector engine to read
+  - Instead: pass the state into `cva!` props
+  - Classes: `checked:flex`, `group-checked:flex`, `peer-checked:flex`
+- `container queries`: GPUI has no container queries
+  - Instead: read the element's measured width in code
+  - Classes: `@lg:flex`, `@lg/name:flex`, `@[123px]:flex`
+- `contrast-less`: a media feature GPUI doesn't expose to styles
+  - Instead: read the setting in code and pass it into `cva!` props
+  - Classes: `contrast-less:flex`
+- `contrast-more`: a media feature GPUI doesn't expose to styles
+  - Instead: read the setting in code and pass it into `cva!` props
+  - Classes: `contrast-more:flex`
+- `data`: selects on attributes, and GPUI has no selector engine
+  - Instead: pass the state into `cva!` props
+  - Classes: `data-disabled:flex`, `data-[potato=salad]:flex`, `data-[potato_=_"salad"]:flex`
+- `default`: a form or element state pseudo-class, and GPUI elements have no such states for a selector engine to read
+  - Instead: pass the state into `cva!` props
+  - Classes: `default:flex`, `group-default:flex`, `peer-default:flex`
+- `details-content`: a pseudo-element, and GPUI draws no generated boxes
+  - Instead: a real child element
+  - Classes: `details-content:flex`
+- `disabled`: a form or element state pseudo-class, and GPUI elements have no such states for a selector engine to read
+  - Instead: pass the state into `cva!` props
+  - Classes: `disabled:flex`, `group-disabled:flex`, `peer-disabled:flex`
+- `empty`: a structural pseudo-class, and GPUI has no selector engine to count siblings
+  - Instead: pass the index into `cva!` props
+  - Classes: `empty:flex`, `group-empty:flex`, `peer-empty:flex`
+- `enabled`: a form or element state pseudo-class, and GPUI elements have no such states for a selector engine to read
+  - Instead: pass the state into `cva!` props
+  - Classes: `enabled:flex`, `group-enabled:flex`, `peer-enabled:flex`
+- `even`: a structural pseudo-class, and GPUI has no selector engine to count siblings
+  - Instead: pass the index into `cva!` props
+  - Classes: `even:flex`, `group-even:flex`, `peer-even:flex`
+- `file`: a pseudo-element, and GPUI draws no generated boxes
+  - Instead: a real child element
+  - Classes: `file:flex`
+- `first`: a structural pseudo-class, and GPUI has no selector engine to count siblings
+  - Instead: pass the index into `cva!` props
+  - Classes: `first:flex`, `group-first:flex`, `peer-first:flex`
+- `first-letter`: a pseudo-element, and GPUI draws no generated boxes
+  - Instead: a real child element
+  - Classes: `first-letter:flex`
+- `first-line`: a pseudo-element, and GPUI draws no generated boxes
+  - Instead: a real child element
+  - Classes: `first-line:flex`
+- `first-of-type`: a structural pseudo-class, and GPUI has no selector engine to count siblings
+  - Instead: pass the index into `cva!` props
+  - Classes: `first-of-type:flex`, `group-first-of-type:flex`, `peer-first-of-type:flex`
+- `focus-visible`: only the `group-`, `peer-`, and other compound forms in this group are rejected; the plain variant is supported
+  - Classes: `group-focus-visible:flex`, `peer-focus-visible:flex`
+- `focus-within`: GPUI has no focus-within style on an ancestor
+  - Instead: check the focus handle in code
+  - Classes: `focus-within:flex`, `group-focus-within:flex`, `peer-focus-within:flex`
+- `forced-colors`: a media feature GPUI doesn't expose to styles
+  - Instead: read the setting in code and pass it into `cva!` props
+  - Classes: `forced-colors:flex`
+- `group-[...]`: selects on an ancestor, a sibling, or a descendant, and GPUI has no selector engine
+  - Instead: pass the state into `cva!` props
+  - Classes: `group-[&_p]:flex`, `group-[&_p]:hover:flex`, `hover:group-[&_p]:flex`
+- `has`: selects on an ancestor, a sibling, or a descendant, and GPUI has no selector engine
+  - Instead: pass the state into `cva!` props
+  - Classes: `has-checked:flex`, `has-[:checked]:flex`, `has-[>img]:flex`
+- `in`: selects on an ancestor, a sibling, or a descendant, and GPUI has no selector engine
+  - Instead: pass the state into `cva!` props
+  - Classes: `in-[p]:flex`, `in-[.group]:flex`, `not-in-[p]:flex`
+- `in-range`: a form or element state pseudo-class, and GPUI elements have no such states for a selector engine to read
+  - Instead: pass the state into `cva!` props
+  - Classes: `in-range:flex`, `group-in-range:flex`, `peer-in-range:flex`
+- `indeterminate`: a form or element state pseudo-class, and GPUI elements have no such states for a selector engine to read
+  - Instead: pass the state into `cva!` props
+  - Classes: `indeterminate:flex`, `group-indeterminate:flex`, `peer-indeterminate:flex`
+- `inert`: a form or element state pseudo-class, and GPUI elements have no such states for a selector engine to read
+  - Instead: pass the state into `cva!` props
+  - Classes: `inert:flex`, `group-inert:flex`, `peer-inert:flex`
+- `invalid`: a form or element state pseudo-class, and GPUI elements have no such states for a selector engine to read
+  - Instead: pass the state into `cva!` props
+  - Classes: `invalid:flex`, `group-invalid:flex`, `peer-invalid:flex`
+- `inverted-colors`: a media feature GPUI doesn't expose to styles
+  - Instead: read the setting in code and pass it into `cva!` props
+  - Classes: `inverted-colors:flex`
+- `last`: a structural pseudo-class, and GPUI has no selector engine to count siblings
+  - Instead: pass the index into `cva!` props
+  - Classes: `last:flex`, `group-last:flex`, `peer-last:flex`
+- `last-of-type`: a structural pseudo-class, and GPUI has no selector engine to count siblings
+  - Instead: pass the index into `cva!` props
+  - Classes: `last-of-type:flex`, `group-last-of-type:flex`, `peer-last-of-type:flex`
+- `ltr`: GPUI has no text direction to select on
+  - Classes: `ltr:flex`
+- `marker`: a pseudo-element, and GPUI draws no generated boxes
+  - Instead: a real child element
+  - Classes: `marker:flex`
+- `modifiers`: a variant modifier (`/name`) names a group or peer, and GPUI has no selector engine
+  - Classes: `example-sm`, `example-sm/7`, `example-[12px]`
+- `not`: selects on an ancestor, a sibling, or a descendant, and GPUI has no selector engine
+  - Instead: pass the state into `cva!` props
+  - Classes: `not-[:checked]:flex`, `not-[@media_print]:flex`, `not-[@media(orientation:portrait)]:flex`
+- `nth`: a structural pseudo-class, and GPUI has no selector engine to count siblings
+  - Instead: pass the index into `cva!` props
+  - Classes: `nth-3:flex`, `nth-[2n+1]:flex`, `nth-[2n+1_of_.foo]:flex`
+- `odd`: a structural pseudo-class, and GPUI has no selector engine to count siblings
+  - Instead: pass the index into `cva!` props
+  - Classes: `odd:flex`, `group-odd:flex`, `peer-odd:flex`
+- `only`: a structural pseudo-class, and GPUI has no selector engine to count siblings
+  - Instead: pass the index into `cva!` props
+  - Classes: `only:flex`, `group-only:flex`, `peer-only:flex`
+- `only-of-type`: a structural pseudo-class, and GPUI has no selector engine to count siblings
+  - Instead: pass the index into `cva!` props
+  - Classes: `only-of-type:flex`, `group-only-of-type:flex`, `peer-only-of-type:flex`
+- `open`: a form or element state pseudo-class, and GPUI elements have no such states for a selector engine to read
+  - Instead: pass the state into `cva!` props
+  - Classes: `open:flex`, `group-open:flex`, `peer-open:flex`
+- `optional`: a form or element state pseudo-class, and GPUI elements have no such states for a selector engine to read
+  - Instead: pass the state into `cva!` props
+  - Classes: `optional:flex`, `group-optional:flex`, `peer-optional:flex`
+- `out-of-range`: a form or element state pseudo-class, and GPUI elements have no such states for a selector engine to read
+  - Instead: pass the state into `cva!` props
+  - Classes: `out-of-range:flex`, `group-out-of-range:flex`, `peer-out-of-range:flex`
+- `peer-*`: selects on an ancestor, a sibling, or a descendant, and GPUI has no selector engine
+  - Instead: pass the state into `cva!` props
+  - Classes: `peer-hover:flex`, `peer-focus:flex`, `peer-hocus:flex`
+- `peer-[...]`: selects on an ancestor, a sibling, or a descendant, and GPUI has no selector engine
+  - Instead: pass the state into `cva!` props
+  - Classes: `peer-[&_p]:flex`, `peer-[&_p]:hover:flex`, `hover:peer-[&_p]:flex`
+- `placeholder`: a pseudo-element, and GPUI draws no generated boxes
+  - Instead: a real child element
+  - Classes: `placeholder-red-500`, `placeholder-red-500/50`, `placeholder-red-500/2.25`
+- `placeholder-shown`: a form or element state pseudo-class, and GPUI elements have no such states for a selector engine to read
+  - Instead: pass the state into `cva!` props
+  - Classes: `placeholder-shown:flex`, `group-placeholder-shown:flex`, `peer-placeholder-shown:flex`
+- `pointer-coarse`: GPUI exposes no pointer-type media feature
+  - Classes: `pointer-coarse:flex`
+- `pointer-fine`: GPUI exposes no pointer-type media feature
+  - Classes: `pointer-fine:flex`
+- `pointer-none`: GPUI exposes no pointer-type media feature
+  - Classes: `pointer-none:flex`
+- `print`: a media feature GPUI doesn't expose to styles
+  - Instead: read the setting in code and pass it into `cva!` props
+  - Classes: `print:flex`
+- `read-only`: a form or element state pseudo-class, and GPUI elements have no such states for a selector engine to read
+  - Instead: pass the state into `cva!` props
+  - Classes: `read-only:flex`, `group-read-only:flex`, `peer-read-only:flex`
+- `required`: a form or element state pseudo-class, and GPUI elements have no such states for a selector engine to read
+  - Instead: pass the state into `cva!` props
+  - Classes: `required:flex`, `group-required:flex`, `peer-required:flex`
+- `rtl`: GPUI has no text direction to select on
+  - Classes: `rtl:flex`
+- `scripting-none`: a media feature GPUI doesn't expose to styles
+  - Instead: read the setting in code and pass it into `cva!` props
+  - Classes: `noscript:flex`
+- `selection`: a pseudo-element, and GPUI draws no generated boxes
+  - Instead: a real child element
+  - Classes: `selection:flex`
+- `starting`: GPUI has no CSS transitions to start from
+  - Instead: animate in code
+  - Classes: `starting:opacity-0`
+- `supports`: GPUI has no `@supports`: it draws the same everywhere
+  - Classes: `supports-gap:grid`, `supports-[display:grid]:flex`, `supports-[selector(A_>_B)]:flex`
+- `target`: a form or element state pseudo-class, and GPUI elements have no such states for a selector engine to read
+  - Instead: pass the state into `cva!` props
+  - Classes: `target:flex`, `group-target:flex`, `peer-target:flex`
+- `user-invalid`: a form or element state pseudo-class, and GPUI elements have no such states for a selector engine to read
+  - Instead: pass the state into `cva!` props
+  - Classes: `user-invalid:flex`, `group-user-invalid:flex`, `peer-user-invalid:flex`
+- `user-valid`: a form or element state pseudo-class, and GPUI elements have no such states for a selector engine to read
+  - Instead: pass the state into `cva!` props
+  - Classes: `user-valid:flex`, `group-user-valid:flex`, `peer-user-valid:flex`
+- `valid`: a form or element state pseudo-class, and GPUI elements have no such states for a selector engine to read
+  - Instead: pass the state into `cva!` props
+  - Classes: `valid:flex`, `group-valid:flex`, `peer-valid:flex`
+- `visited`: a form or element state pseudo-class, and GPUI elements have no such states for a selector engine to read
+  - Instead: pass the state into `cva!` props
+  - Classes: `visited:flex`, `group-visited:flex`, `peer-visited:flex`
 
 ## Custom utilities defined in CSS
 
