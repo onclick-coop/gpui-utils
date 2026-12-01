@@ -18,13 +18,13 @@ NOTES=${NOTES:-$(git log -1 HEAD --oneline)}
 
 gh release create "release-$GITHUB_RUN_NUMBER" --title "Release #$GITHUB_RUN_NUMBER" --notes "$NOTES"
 
-# A version is the API, set by hand in crates/gpui-utils/Cargo.toml. The first release carrying a new one also gets its v<version> tag.
+# A version is the API, set by hand in crates/gpui-utils/Cargo.toml. The first release carrying a new one also gets a tag named after it.
 VERSION=$(sed -n 's/^version = "\(.*\)"$/\1/p' crates/gpui-utils/Cargo.toml | head -1)
 
-if git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
-  echo "v$VERSION is already tagged"
+if git rev-parse -q --verify "refs/tags/$VERSION" >/dev/null; then
+  echo "$VERSION is already tagged"
   exit 0
 fi
 
-git tag "v$VERSION"
-git push origin "v$VERSION"
+git tag "$VERSION"
+git push origin "$VERSION"

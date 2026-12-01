@@ -8,7 +8,7 @@
 - [x] Mark the five upstream tests `#[ignore = "needs vp run check"]` (Release: what 0.1.0 is)
 - [x] `cargo fmt --check`, `cargo clippy --workspace --all-targets` and `cargo doc --no-deps` clean (Release)
 - [x] Initial commit with `git add -A`, create the public GitHub repo, and push (Release)
-- [x] Tag `v0.1.0` (Release)
+- [x] Tag `0.1.0` (Release)
 
 ## after 0.1.0
 

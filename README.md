@@ -31,7 +31,7 @@ gpui-utils is built and tested against `gpui-pre` 0.3.12. It runs on desktop, an
 
 ```toml
 [dependencies]
-gpui-utils = { git = "https://github.com/onclick-coop/gpui-utils", tag = "v0.1.0" }
+gpui-utils = { git = "https://github.com/onclick-coop/gpui-utils", tag = "0.1.0" }
 ```
 
 ## Styling, inspired by Tailwind CSS
