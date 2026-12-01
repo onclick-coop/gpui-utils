@@ -29,3 +29,32 @@ fn the_new_classes_render(cx: &mut TestAppContext) {
     let bounds = cx.debug_bounds("label").expect("the label renders");
     assert_eq!(bounds.size.width, bounds.size.height, "aspect-square keeps the label square");
 }
+
+struct Scrollers;
+
+impl Render for Scrollers {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let area = |id: &'static str, class: &'static str| match class {
+            "scrollbar-none" => tw!(div().id(id), "flex w-[100px] h-[40px] overflow-y-scroll scrollbar-none"),
+            "scrollbar-thin" => tw!(div().id(id), "flex w-[100px] h-[40px] overflow-y-scroll scrollbar-thin"),
+            _ => tw!(div().id(id), "flex w-[100px] h-[40px] overflow-y-scroll scrollbar-auto"),
+        };
+        let content = |id: &'static str| tw!(div().debug_selector(move || id.into()), "w-full h-[80px]");
+        div()
+            .child(area("none", "scrollbar-none").child(content("none-content")))
+            .child(area("thin", "scrollbar-thin").child(content("thin-content")))
+            .child(area("auto", "scrollbar-auto").child(content("auto-content")))
+    }
+}
+
+/// GPUI paints no scrollbar; `scrollbar_width` only reserves layout space in a scroll
+/// container, so each class narrows the content by its width.
+#[gpui::test]
+fn scrollbar_widths_reserve_layout_space(cx: &mut TestAppContext) {
+    let (_view, cx) = cx.add_window_view(|_, _| Scrollers);
+    cx.run_until_parked();
+    for (id, width) in [("none-content", 100.), ("thin-content", 89.), ("auto-content", 85.)] {
+        let bounds = cx.debug_bounds(id).unwrap_or_else(|| panic!("{id} renders"));
+        assert_eq!(f32::from(bounds.size.width), width, "{id}");
+    }
+}

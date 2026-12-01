@@ -75,7 +75,7 @@ gpui-utils/
           - fluid_px, fluid_at: a size that scales between two viewport widths
           - TwClass, TwParts, apply_parts: a class string's base, hover, focus-visible and breakpoint parts, applied at runtime
           - TwColor: a theme color's channels, as `tw_color!` resolves it
-        tw.test.rs                `tw!` and `cva!` with aspect ratios, focus, groups and scrollbar widths, rendered
+        tw.test.rs                `tw!` and `cva!` with aspect ratios, focus and groups, rendered; and the layout space each scrollbar width reserves, since GPUI paints no scrollbar
         tw.upstream.test.rs       decision 4: the class diff and the styles comparison, with GPUI's Style written back as CSS; waits on upstream data
         cva.rs                    the runtime side of `cva!`
           - Prop: Unset (`undefined`, the default applies), Null (`null`, the variant is off), Is(value)
