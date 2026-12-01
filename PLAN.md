@@ -131,7 +131,7 @@ gpui-utils/
 
   scripts/                        Node and TypeScript (decision 1); the scripts in decisions 4-7 and 12-13 come next
     ci/
-      create-release.sh           tags release-<run number>, with the commits since the last release-* tag as notes, as the *-utils repos do; tags the version too (bare, as `0.1.0`) when it's new
+      create-release.sh           tags release-<run number>, with the commits since the last release-* tag as notes, as the *-utils repos do
     package.json                  upstream packages, pinned exactly (decision 11): tailwindcss 4.3.3 so far
     package-lock.json
 
@@ -205,7 +205,7 @@ if route.is_active(Page::PlaygroundSwitch) { /* within the Switch section */ }
 - **The current route:** the old `Route` struct becomes `CurrentRoute<Page>`, holding the route (with its params), `matched` outermost first, and the nearest title. `is_active` and `is_exact_active` take a `Page`, and compare the variant without its params.
 - **Where it lives:** the parser and checks go in `tw-core`, beside cva's (decision 10). The expansion goes in `gpui-utils-macros/src/routes_expand.rs`, and the runtime in `gpui-utils/src/router.rs`. Tests sit beside each, with trybuild cases for every rejected config in `src/router.ui/`.
 
-**Steps.** These are the same as 0.1.0's: fmt, clippy and doc clean, every test passing, and the README's routing section rewritten around `routes!`. Then the version goes to 0.2.0 in all three crates; the push cuts its `release-<run number>` and tags `0.2.0`. It's still GitHub only, with no crates.io publish.
+**Steps.** These are the same as 0.1.0's: fmt, clippy and doc clean, every test passing, and the README's routing section rewritten around `routes!`. Then the version goes to 0.2.0 in all three crates; the push cuts its `release-<run number>`. It's still GitHub only, with no crates.io publish.
 
 ## Release 0.2.1
 
@@ -249,6 +249,6 @@ All decided 2026-11-30, agreed by three independent reviews.
 17. **Only what the README documents.** gpui-utils contains only what its README documents: the helpers and the runtime support their macros expand to. Finished UI widgets belong in the app or component library that uses them. `scrollbar.rs`, `smooth_scroll.rs` and `text_input.rs` were widgets added for components-gpui, so they moved there.
 18. **Releases and versions.** These are two systems.
     - **Releases:** a release says a commit passed every check. Each push to `main` that changes more than docs runs the checks and cuts a GitHub release tagged `release-<run number>`, as the `*-utils` repos do. A push is a release, so work is committed locally and pushed only when it's ready to go out.
-    - **Versions:** a version says what the API is. The `Cargo.toml` version changes by hand, following semver, only when the API does; before 1.0, a minor bump such as 0.2.0 is a breaking change. The first release carrying a new version is also tagged with the bare version, such as `0.1.0`, without a `v`.
-    - **Installing:** users pin a version tag, as the README's install line does (`tag = "0.2.1"`).
+    - **Versions:** a version says what the API is. The `Cargo.toml` version changes by hand, following semver, only when the API does; before 1.0, a minor bump such as 0.2.0 is a breaking change. Versions get no git tags; the version is recorded in `Cargo.toml` and named in the commit that changes it, such as "gpui-utils 0.2.1".
+    - **Installing:** users pin a release tag, as the README's install line does (`tag = "release-7"`), which is the release carrying 0.2.1.
 
