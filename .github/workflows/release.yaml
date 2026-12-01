@@ -4,6 +4,13 @@ on:
   push:
     branches:
       - main
+    # A push that changes only docs or agent notes runs nothing, so it cuts no release.
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
+      - ".claude/**"
+      - ".notes/**"
+      - "*.png"
   workflow_dispatch:
 
 concurrency:

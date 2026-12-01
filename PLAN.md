@@ -14,8 +14,8 @@ gpui-utils/
   rustfmt.toml                     the house width: 140 columns, small heuristics at Max
   .github/
     workflows/
-      check.yaml                  fmt, clippy, tests and docs, each its own job; runs on pull requests and gates a release
-      release.yaml                on a push to main: the checks, then a GitHub release tagged release-<run number>
+      check.yaml                  two jobs, fmt + clippy + docs and tests, each with a timeout; runs on pull requests and gates a release
+      release.yaml                on a push to main that changes more than docs: the checks, then a GitHub release tagged release-<run number>
   crates/
     tw-core/                      the tw parser and the cva config parser, as a plain library (decision 10)
       Cargo.toml

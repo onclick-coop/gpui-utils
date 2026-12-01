@@ -1,6 +1,6 @@
 name: Check
 
-# Each check runs as its own job, on its own for a pull request and as the gate release.yaml calls before it tags.
+# Runs on its own for a pull request and as the gate release.yaml calls before it tags.
 on:
   pull_request:
   workflow_call:
@@ -17,22 +17,40 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  # One job per task, so the run graph names the check that failed and one failure leaves the others running.
-  check:
-    name: ${{ matrix.name }}
+  # Format, lint and docs share one job and one build of gpui, since GitHub bills each job by the whole minute.
+  lint:
+    name: Format, lint and docs
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: Format
-            command: cargo fmt --all -- --check
-          - name: Lint
-            command: cargo clippy --workspace --all-targets -- -D warnings
-          - name: Test
-            command: cargo test --workspace
-          - name: Docs
-            command: cargo doc --workspace --no-deps
+    timeout-minutes: 20
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache builds
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: lint
+
+      - name: Format
+        run: cargo fmt --all -- --check
+
+      - name: Lint
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Docs
+        run: cargo doc --workspace --no-deps
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Clone repository
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -43,12 +61,12 @@ jobs:
         uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
           # rust-src gives rustc the standard library source, which some expected compile errors quote.
-          components: rustfmt, clippy, rust-src
+          components: rust-src
 
       - name: Cache builds
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          key: ${{ matrix.name }}
+          key: test
 
-      - name: ${{ matrix.name }}
-        run: ${{ matrix.command }}
+      - name: Test
+        run: cargo test --workspace
