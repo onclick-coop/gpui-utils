@@ -1,15 +1,3 @@
-## release 0.1.0
-
-- [x] `THIRD_PARTY_NOTICES.md`, with each license and copyright line checked at its pinned version (Release: third-party notices)
-- [x] README: what it is, one example per macro, decision 15's stance, and a link to PLAN.md (Release)
-- [x] Cargo metadata: `description` for gpui-utils, and `repository`, `readme`, `keywords` and `categories` for all three crates (Release)
-- [x] A version on each path dependency (`tw-core`, `gpui-utils-macros`) (Release)
-- [x] Decide whether `gpui-pre` moves from `=0.3.12` to 0.3.15
-- [x] Mark the five upstream tests `#[ignore = "needs vp run check"]` (Release: what 0.1.0 is)
-- [x] `cargo fmt --check`, `cargo clippy --workspace --all-targets` and `cargo doc --no-deps` clean (Release)
-- [x] Initial commit with `git add -A`, create the public GitHub repo, and push (Release)
-- [x] Tag `0.1.0` (Release)
-
 ## after 0.1.0
 
 - [ ] `cargo publish` tw-core, then gpui-utils-macros, then gpui-utils, once a crates.io release is wanted
@@ -22,11 +10,10 @@
 - [ ] Port `router.test.rs` to `routes!`, keeping every behavior it checks, and add trybuild cases in `src/router.ui/` for each rejected config
 - [ ] README routing section rewritten around `routes!`
 - [ ] Version 0.2.0 in all three crates; fmt, clippy, doc and tests clean
-- [ ] Commit and push; the release workflow cuts the release
+- [ ] Commit and push; the release workflow cuts the release and tags `0.2.0`
 
 ## tests
 
-- [x] Move every test beside its code as `foo.test.rs`, with upstream checks as `*.upstream.test.rs` and trybuild cases in `src/<domain>.ui/` (decision 14)
 - [ ] Decide whether `tw-core`'s parser upstream checks live beside the parser, with their own upstream loader, or in `gpui-utils` with the rest
 
 ## scripts
@@ -58,7 +45,6 @@
 - [ ] `docs/test-inventory/query.md`: scope and exceptions (decision 7)
 
 ## router
-
 
 - [ ] At least one test per public function (decision 8)
 - [ ] `docs/test-inventory/router.md`: scope and exceptions (decision 8)
