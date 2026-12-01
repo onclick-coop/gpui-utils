@@ -13,11 +13,7 @@ pub fn expand(input: RoutesInput) -> syn::Result<TokenStream> {
     let variants = routes.iter().map(|route| {
         let variant = route.variant();
         let params = &route.params;
-        if params.is_empty() {
-            quote!(#variant)
-        } else {
-            quote!(#variant { #(#params: ::gpui_utils::gpui::SharedString),* })
-        }
+        if params.is_empty() { quote!(#variant) } else { quote!(#variant { #(#params: ::gpui_utils::gpui::SharedString),* }) }
     });
     // A pattern that matches a route whatever its params hold.
     let pattern = |route: &Route| {
@@ -112,3 +108,7 @@ pub fn expand(input: RoutesInput) -> syn::Result<TokenStream> {
         }
     })
 }
+
+#[cfg(test)]
+#[path = "routes_expand.test.rs"]
+mod tests;

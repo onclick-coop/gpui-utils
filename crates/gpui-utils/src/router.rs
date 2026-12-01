@@ -148,8 +148,11 @@ struct GlobalRouter<R: Routes>(Entity<Router<R>>);
 
 impl<R: Routes> Global for GlobalRouter<R> {}
 
+/// Moves the history by a number of entries, whatever the app's route type.
+type Go = Rc<dyn Fn(isize, &mut App)>;
+
 /// `back` and `forward` take no route type, so `init` leaves a way to move the history.
-struct GlobalHistory(Rc<dyn Fn(isize, &mut App)>);
+struct GlobalHistory(Go);
 
 impl Global for GlobalHistory {}
 

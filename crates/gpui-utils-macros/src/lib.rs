@@ -162,4 +162,3 @@ pub fn routes(input: TokenStream) -> TokenStream {
     let input = parse_macro_input!(input as tw_core::routes::RoutesInput);
     routes_expand::expand(input).unwrap_or_else(|error| error.to_compile_error()).into()
 }
-

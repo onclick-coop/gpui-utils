@@ -31,7 +31,7 @@ gpui-utils is built and tested against `gpui-pre` 0.3.12. It runs on desktop, an
 
 ```toml
 [dependencies]
-gpui-utils = { git = "https://github.com/onclick-coop/gpui-utils", tag = "0.1.0" }
+gpui-utils = { git = "https://github.com/onclick-coop/gpui-utils", tag = "0.2.0" }
 ```
 
 ## Styling, inspired by Tailwind CSS
@@ -44,7 +44,7 @@ let row = tw!(div(), "flex items-center gap-3 rounded-lg bg-zinc-900 px-4 py-2 h
 let accent = tw_color!("lavender-300");
 ```
 
-Values come from your crate's `tw.theme.json`, so class names and sizes are your app's own. State variants (`hover:`, `focus-visible:`) and breakpoints (`sm:` to `2xl:`, `max-*:`) are supported.
+Values come from your crate's `tw.theme.json`, so class names and sizes are your app's own. State variants (`hover:`, `focus:`, `focus-visible:`), `group` with `group-hover:` on its children, and breakpoints (`sm:` to `2xl:`, `max-*:`) are supported, as are `aspect-*` ratios and the `scrollbar-none`, `scrollbar-thin` and `scrollbar-auto` widths. `group` and `group-hover:` style an element, so they work in `tw!` and `tsx!` but not inside a `cva!` config.
 
 ### Tailwind as the abstraction, not CSS
 
@@ -152,23 +152,31 @@ Inspired by TanStack Query v5, not a port of it. It follows TanStack's names in 
 ## Routing, inspired by Vue Router
 
 ```rust
-use gpui_utils::router::{self, RouteLocation, RouteRecord};
+use gpui_utils::{router, routes};
 
-router::init(vec![
-    RouteRecord::new("playground").title("Showcase"),
-    RouteRecord::new("playground-switch").title("Switch").redirect("switch-variants")
-        .children(vec![RouteRecord::new("switch-variants")]),
-], "playground", cx)?;
+routes! {
+    pub enum Page {
+        playground: { title: "Showcase" },
+        playground_switch: { title: "Switch", redirect: switch_variants, children: {
+            switch_variants: {},
+        }},
+        user: { title: "User", params: { id } },
+    }
+}
 
-router::push("playground-switch", cx)?;                          // router.push({ name: 'playground-switch' })
-router::push(RouteLocation::new("user").param("id", "7"), cx)?;  // with params
+router::init(Page::Playground, cx);
+
+router::push(Page::PlaygroundSwitch, cx);              // router.push({ name: 'playground_switch' })
+router::push(Page::User { id: "7".into() }, cx);       // with params
 router::back(cx);
 
-let route = router::current(cx);                                  // useRoute()
-if route.is_active("playground-switch") { /* within the Switch section */ }
+let route = router::current::<Page>(cx);               // useRoute()
+if route.is_active(Page::PlaygroundSwitch) { /* within the Switch section */ }
 ```
 
-Inspired by Vue Router, not a port of it: routes are found by name, not by URL. Like Vue Router, it has titles, redirects, nested routes and params over one shared history, and a view that observes `router::router(cx)` renders again on every navigation. Unlike it, there are no paths, query strings or hashes, since a GPUI app has no address bar.
+Inspired by Vue Router, not a port of it: routes are found by name, not by URL. `routes!` takes a config shaped like Vue Router's and generates an enum with a variant per route, in CamelCase, with its params as fields. A misspelled route or param is a compile error, and so is a name used twice, a redirect to a route that doesn't exist or needs params, or a redirect loop.
+
+Like Vue Router, it has titles, redirects, nested routes and params over one shared history, and a view that observes `router::router::<Page>(cx)` renders again on every navigation. Unlike it, there are no paths, query strings or hashes, since a GPUI app has no address bar.
 
 ## Refs, inspired by Vue
 
@@ -198,8 +206,7 @@ gpui-utils uses a macro only where it checks something at compile time that plai
 | `cva!` | Generates an enum per variant and a typed `Props`, so a wrong variant name or value is an error, as TypeScript's `VariantProps` makes it. |
 | `tsx!` | Parses markup that isn't Rust syntax, checking tags, attributes and classes. |
 | `#[derive(Props)]` | Generates a builder that tracks required props in its type, so a missing, repeated or wrongly typed prop is an error. |
-
-Routing follows the same rule. In 0.2.0, a `routes!` macro shaped like a Vue Router config will generate an enum of the route names, so navigating to a misspelled route is an error. It will also check the route tree as it compiles: duplicate names, redirects to routes that don't exist, redirect loops, and undeclared params.
+| `routes!` | Generates an enum of the routes, with params as fields, and checks the route tree, so a misspelled route or param, a duplicate name, a redirect to a missing route or a redirect loop is an error. |
 
 ## Crates
 

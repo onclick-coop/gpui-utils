@@ -295,3 +295,7 @@ impl TwColor {
 #[cfg(test)]
 #[path = "tw.upstream.test.rs"]
 mod upstream_tests;
+
+#[cfg(test)]
+#[path = "tw.test.rs"]
+mod tests;

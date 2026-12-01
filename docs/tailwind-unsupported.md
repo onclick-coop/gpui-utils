@@ -53,22 +53,16 @@ GPUI can draw these, or `tw!` can check them when the frame draws as it does bre
 
 - `active`: GPUI elements have an `.active(...)` style, as they have the `hover` and `focus-visible` styles `tw!` uses. `peer-active:` stays unsupported
   - Classes: `active:flex`, `group-active:flex`, `peer-active:flex`
-- `aspect-ratio`: GPUI's style has an `aspect_ratio` field
-  - Classes: `aspect-video`, `aspect-[10/9]`, `aspect-4/3`
 - `dark`: checked against the window's appearance, which GPUI reports, when the frame draws
   - Classes: `dark:flex`
 - `decoration`: GPUI's underline style has a color and a thickness
   - Classes: `decoration-red-500`, `decoration-red-500/50`, `decoration-red-500/[0.5]`
-- `focus`: GPUI elements have a `.focus(...)` style. `group-focus:` and `peer-focus:` stay unsupported
-  - Classes: `focus:flex`, `group-focus:flex`, `peer-focus:flex`
 - `font-features`: GPUI's text style takes OpenType font features
   - Classes: `font-features-["smcp"]`, `font-features-["c2sc","smcp"]`, `font-features-(--my-features)`
 - `font-variant-numeric`: each is an OpenType feature (`tnum`, `ordn`, `zero`, and the rest), set through the text style's font features
   - Classes: `normal-nums`, `ordinal`, `slashed-zero`
-- `group-*`: GPUI has named groups (`.group(name)`, `group_hover`, `group_active`), with a `group` class on the parent as in Tailwind. Other group variants stay unsupported
-  - Classes: `group-hover:flex`, `group-focus:flex`, `group-hocus:flex`
-- `hover`: `group-hover:` through GPUI's named groups, as `group-*`. `peer-hover:` stays unsupported
-  - Classes: `group-hover:flex`, `peer-hover:flex`
+- `group-*`: `group` and `group-hover:` are supported. `group-active:` could follow through GPUI's `group_active`; the other group variants stay unsupported
+  - Classes: `group-active:flex`
 - `landscape`: checked against the window's width and height when the frame draws, as breakpoints are
   - Classes: `landscape:flex`
 - `min-*`: checked against the window width when the frame draws, as the named breakpoints are
@@ -79,8 +73,6 @@ GPUI can draw these, or `tw!` can check them when the frame draws as it does bre
   - Classes: `motion-safe:flex`
 - `portrait`: checked against the window's width and height when the frame draws, as breakpoints are
   - Classes: `portrait:flex`
-- `scrollbar-width`: GPUI's style has a `scrollbar_width` field; what GPUI does with it needs checking first
-  - Classes: `scrollbar-auto`, `scrollbar-thin`, `scrollbar-none`
 - `text-wrap`: `text-wrap` and `text-nowrap` map to GPUI's white space, `normal` or `nowrap`. `text-balance` and `text-pretty` stay unsupported
   - Classes: `text-wrap`, `text-nowrap`, `text-balance`
 
@@ -389,7 +381,11 @@ GPUI has no counterpart today. Each group gives its reason, then sample classes.
 
 ## Variants GPUI lacks
 
-`tw!` supports `hover:`, `focus-visible:`, `hover-focus:`, and width breakpoints. Other variants select on pseudo-classes, pseudo-elements, ancestors and siblings (`group-*`, `peer-*`, `has-*`, `not-*`, `*:`), attributes (`aria-*`, `data-*`), media features, `@supports`, and container queries, which GPUI has no selector engine for. Each variant gives its reason, then sample classes.
+`tw!` supports `hover:`, `focus:`, `focus-visible:`, `hover-focus:`, `group-hover:`, and width breakpoints. Other variants select on pseudo-classes, pseudo-elements, ancestors and siblings (`group-*`, `peer-*`, `has-*`, `not-*`, `*:`), attributes (`aria-*`, `data-*`), media features, `@supports`, and container queries, which GPUI has no selector engine for. Each variant gives its reason, then sample classes.
+- `group-focus`: GPUI's named groups track hover and active, not focus
+  - Classes: `group-focus:flex`, `group-hocus:flex`
+- `peer`: selects on a sibling's state, and GPUI has no sibling selectors
+  - Classes: `peer-hover:flex`, `peer-focus:flex`, `peer-active:flex`
 
 - `*`: selects children, and a GPUI element can't restyle the children handed to it
   - Instead: style each child

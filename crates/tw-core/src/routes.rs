@@ -132,7 +132,10 @@ pub fn check(input: &RoutesInput) -> syn::Result<()> {
         if !route.params.is_empty() && routes.iter().any(|r| r.parent.is_some_and(|p| std::ptr::eq(&routes[p], route))) {
             return Err(syn::Error::new(
                 route.key.span(),
-                format!("routes!: `{}` takes params, so it can't have children; a child's parent is a route with no params to fill in", route.key),
+                format!(
+                    "routes!: `{}` takes params, so it can't have children; a child's parent is a route with no params to fill in",
+                    route.key
+                ),
             ));
         }
         let Some(target) = &route.redirect else { continue };

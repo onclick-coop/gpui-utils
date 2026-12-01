@@ -40,15 +40,21 @@ gpui-utils/
           - CvaInput, Variant, Condition, Compound, Key: the parsed config
           - check: every `#[tailwind]` class parses, true/false variants take only true or false, each default is a value
           - variant_ident, type_ident, is_bool, all_classes
+        routes.rs                 a routes! config parsed and checked
+          - RoutesInput, Route: the routes, parents before their children
+          - check: no name twice, every redirect to a route that exists and takes no params, no redirect loop, no params on a route with children
+        routes.test.rs
 
     gpui-utils-macros/            the proc-macro crate: entry points that call tw-core
       Cargo.toml
       LICENSE, README.md, THIRD_PARTY_NOTICES.md
                                   links to the root's
       src/
-        lib.rs                    tw!, tw_class!, tw_color!, cva!, tsx!, #[derive(Props)]
+        lib.rs                    tw!, tw_class!, tw_color!, cva!, routes!, tsx!, #[derive(Props)]
         tw_expand.rs              a `tw!` call's base, hover, focus-visible and breakpoint calls
         cva_expand.rs             a checked cva config's module: an enum or bool per variant, Props, classes, and for `#[tailwind]` configs parts and apply
+        routes_expand.rs          a checked routes! config's enum: a variant per route with params as fields, name, title, parent and redirect, and the Routes impl
+        routes_expand.test.rs
         tsx.rs                    TSX-like markup into GPUI builder calls
           - Node, Tag, Attr, parse_node: the markup tree
         tsx.test.rs               swc's JSX text and entity rules, against the parser directly
@@ -69,6 +75,7 @@ gpui-utils/
           - fluid_px, fluid_at: a size that scales between two viewport widths
           - TwClass, TwParts, apply_parts: a class string's base, hover, focus-visible and breakpoint parts, applied at runtime
           - TwColor: a theme color's channels, as `tw_color!` resolves it
+        tw.test.rs                `tw!` and `cva!` with aspect ratios, focus, groups and scrollbar widths, rendered
         tw.upstream.test.rs       decision 4: the class diff and the styles comparison, with GPUI's Style written back as CSS; waits on upstream data
         cva.rs                    the runtime side of `cva!`
           - Prop: Unset (`undefined`, the default applies), Null (`null`, the variant is off), Is(value)
@@ -112,10 +119,12 @@ gpui-utils/
           retryer.rs              retries and their delays
           gpui.rs                 provide_query_client, use_query_client, use_query, use_mutation, focus_manager
           gpui.test.rs            the GPUI bindings
-        router.rs                 Vue Router by name, with no paths, query or hash
-          - RouteRecord, RouteLocation, Route, NoMatch, Router
-          - init, router, current, push, replace, back, forward, bind_keys
+        router.rs                 inspired by Vue Router: routes by name from routes!, with no paths, query or hash
+          - routes!, Routes, CurrentRoute, Router
+          - init, router, current, push, replace, go, back, forward, bind_keys
         router.test.rs            decision 8
+        router.ui/
+          routes/                 each route config routes! rejects, and each navigation the types reject
         reactive.rs               Vue's `ref()` and `reactive()` names over GPUI's keyed element state
           - Ref, use_ref, use_keyed_ref, reactive
         reactive.test.rs          decision 9
@@ -232,5 +241,5 @@ All decided 2026-11-30, agreed by three independent reviews.
 18. **Releases and versions.** These are two systems.
     - **Releases:** a release says a commit passed every check. Each push to `main` that changes more than docs runs the checks and cuts a GitHub release tagged `release-<run number>`, as the `*-utils` repos do. A push is a release, so work is committed locally and pushed only when it's ready to go out.
     - **Versions:** a version says what the API is. The `Cargo.toml` version changes by hand, following semver, only when the API does; before 1.0, a minor bump such as 0.2.0 is a breaking change. The first release carrying a new version is also tagged with the bare version, such as `0.1.0`, without a `v`.
-    - **Installing:** users pin a version tag, as the README's install line does (`tag = "0.1.0"`).
+    - **Installing:** users pin a version tag, as the README's install line does (`tag = "0.2.0"`).
 

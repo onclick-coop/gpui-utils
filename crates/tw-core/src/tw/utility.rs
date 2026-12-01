@@ -538,4 +538,3 @@ pub(crate) fn aspect(value: &str) -> Option<Vec<TokenStream>> {
     };
     Some(vec![quote!(.aspect_ratio(#ratio))])
 }
-

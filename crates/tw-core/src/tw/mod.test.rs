@@ -250,7 +250,15 @@ mod added_in_0_2 {
         let named = parse("group/card group-hover/card:flex").expect("named groups parse");
         assert_eq!(named.groups, ["card"]);
         assert_eq!(named.group_hover[0].0, "card");
-        for class in ["group/", "group-hover/:flex", "hover:group", "group-hover:hover:flex", "group-hover:from-red-500", "group-focus:flex", "peer-hover:flex"] {
+        for class in [
+            "group/",
+            "group-hover/:flex",
+            "hover:group",
+            "group-hover:hover:flex",
+            "group-hover:from-red-500",
+            "group-focus:flex",
+            "peer-hover:flex",
+        ] {
             assert!(parse(class).is_none(), "{class} is rejected");
         }
     }
@@ -267,7 +275,11 @@ mod added_in_0_2 {
     fn scrollbar_widths() {
         for (class, width) in [("scrollbar-none", "px(0.)"), ("scrollbar-thin", "px(11.)"), ("scrollbar-auto", "px(15.)")] {
             let styles = parse(class).unwrap_or_else(|| panic!("{class} parses"));
-            assert!(flat(&styles.base).contains(&format!(".scrollbar_width(::gpui_utils::gpui::{width})")), "{class}: {}", flat(&styles.base));
+            assert!(
+                flat(&styles.base).contains(&format!(".scrollbar_width(::gpui_utils::gpui::{width})")),
+                "{class}: {}",
+                flat(&styles.base)
+            );
         }
         assert!(parse("scrollbar-gutter-stable").is_none(), "GPUI has no gutter to style");
     }

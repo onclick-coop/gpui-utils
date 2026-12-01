@@ -1,20 +1,6 @@
-## after 0.1.0
+## later
 
 - [ ] `cargo publish` tw-core, then gpui-utils-macros, then gpui-utils, once a crates.io release is wanted
-
-## release 0.2.0
-
-- [ ] `routes!` parser and checks in tw-core: duplicates, unknown redirect targets, redirect loops, targets needing params (PLAN.md, Release 0.2.0)
-- [ ] `routes!` expansion: the named enum, params as variant fields, `title`, `parent`, `name`, and the `Routes` trait
-- [ ] Router generic over `Routes`: `init`, `push` and `replace` take the enum and return `()`; `CurrentRoute<R>` replaces `Route`; `RouteRecord`, `RouteLocation` and `NoMatch` removed
-- [ ] Port `router.test.rs` to `routes!`, keeping every behavior it checks, and add trybuild cases in `src/router.ui/` for each rejected config
-- [ ] README routing section rewritten around `routes!`
-- [ ] `aspect-*` through GPUI's `aspect_ratio`, with tests, and its group removed from `docs/tailwind-unsupported.md`
-- [ ] `focus:` through GPUI's `.focus(…)`, with tests, and its group removed from the unsupported list
-- [ ] `group-hover:` through GPUI's named groups and a `group` class on the parent, with tests, and its group removed from the unsupported list
-- [ ] Check what GPUI draws for each `scrollbar_width`, then map `scrollbar-auto`, `scrollbar-thin` and `scrollbar-none`, with tests, and remove the group from the unsupported list
-- [ ] Version 0.2.0 in all three crates; fmt, clippy, doc and tests clean
-- [ ] Commit and push; the release workflow cuts the release and tags `0.2.0`
 
 ## tests
 
